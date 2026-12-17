@@ -60,3 +60,6 @@ Agent C pass (2026-12-17). Owner rule: parent's sounds and damage exact, the res
 - Choices: the FlameThrower's model is only the wand of its pickup voxel (tank left out); Life Leech wand-style; dual off for
   Life Leech and Pitchfork. Models: Bloom's voxels (SBSSA, SPRYA, LLSPA, PMAWA, FROSA, TEDWA) in both looks, the Pitchfork ours.
 - SLOT_KEEP now only the dynamite family and HandGrenades (left for a later pass, with the Voodoo Doll, Chainsaw_ and Fist_).
+
+RSQ Wheel (owner, 2026-12-17: every weapon on the Wheel): each class names the parent's own pickup art as Inventory.Icon (our
+weapons spawn on TNT1 and draw their model at run time, so the Wheel had no card art); the Pitchfork its first-person sprite.

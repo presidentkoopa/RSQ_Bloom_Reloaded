@@ -174,6 +174,10 @@ def gun_class(key, R, h):
     d = ['Weapon.SlotNumber %d;' % g['slot'], 'Weapon.SelectionOrder %d;' % g['order'], 'Inventory.PickupMessage "%s";' % g['msg'], 'Tag "%s";' % g['tag']]
     if g['obit']: d.append('Obituary "%s";' % g['obit'].replace('"', '\\"'))
     if 'bullets' in g: d.append('Decal "BulletChip";')
+    # RSQ Wheel (owner, 2026-12-17: every weapon on the Wheel): its card is the class's AltHUDIcon / Icon or its Spawn frame;
+    # ours spawn on TNT1 and draw their model at run time, so each names the parent's own pickup art as its Icon
+    icon = g.get('icon') or ((g['floor'] + 'A0') if g.get('floor') else None)
+    if icon: d.append('Inventory.Icon "%s";' % icon)
     if g['flags']: d.append(g['flags'])
     L.append('// Bloom\'s %s' % g['parent'])
     L.append('class %s : %s\n{\n\tDefault { %s }\n\toverride void SetupRig()\n\t{' % (g['cls'], g.get('base', 'RSQBM_Gun'), ' '.join(d)))
