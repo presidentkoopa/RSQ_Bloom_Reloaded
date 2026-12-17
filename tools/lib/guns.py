@@ -1,0 +1,152 @@
+"""guns.py: the set's one gun table. MESH: how each source mesh becomes gun-frame parts. GUN: what each gun is and does
+(numbers are Bloom's own: Actors/Blood_Weapons.txt and Actors/Doom_Weapons.txt)."""
+import os
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+M = os.path.join(REPO, 'meshes') + '/'
+
+# src, frame: the MD3 and its frame. length_cm: the real length the mesh is scaled to (x extent of the surfaces not in
+# not_length). grip: the controller's place in the normalised frame (cm: x from the rear end, y from the bore's middle,
+# z from the lowest point). parts: part name -> source surface indices; what is left over is the body.
+MESH = {
+ # Caleb's Blood guns: Ermac's meshes, as in RSQ Blood Reloaded
+ 'sawedoff': dict(src=M + 'shotgun/shotgun.md3', frame=3, length_cm=56.0, not_length=[2, 3], drop=[3], grip=(14.7, 0, 1.5),
+                  parts={'barrels': [1], 'shell': [2]}),
+ 'tommygun': dict(src=M + 'tommygun/tommygun.md3', frame=3, length_cm=86.0, grip=(35.5, 0, 11.0),
+                  cut={10: (0, (44.0, 51.5, -12, 12, -1, 23)), 11: (0, (31.5, 34.0, -1.5, 1.5, 25.5, 29))},
+                  parts={'mag': [10], 'bolt': [11]}),
+ 'flaregun': dict(src=M + 'flaregun/flaregun.md3', frame=3, length_cm=25.0, grip=(5.7, 0, 3.3), parts={}),
+ 'napalm':   dict(src=M + 'napalm/napalm.md3', frame=3, length_cm=78.0, grip=(17.6, 0, 8.6), parts={}),
+ 'tesla':    dict(src=M + 'teslagun/teslagun.md3', frame=4, length_cm=92.0, grip=(20.0, 0, 7.0), parts={}),
+ # Caleb's Colt: Weapons of Saturn's 1911 (magazine, slide)
+ 'colt':     dict(src=M + 'ws_1911/bw_1911.md3', length_cm=21.6, grip=(5.3, 0, 4.4), parts={'mag': [4], 'bolt': [3]}),
+ # DoomDude's Doom guns: Vanilla+'s meshes (grip: 3.5 cm behind and below each trigger)
+ 'pistol':   dict(src=M + 'vp_pistolet/gun.md3', length_cm=21.0, drop=[2], grip=(4.4, 0, 2.9), parts={'mag': [1, 3], 'bolt': [4]}),
+ 'shotgun':  dict(src=M + 'vp_pumpdoom/gun.md3', length_cm=100.0, drop=[2], grip=(40.5, 0, 7.2), parts={}),
+ 'ssg':      dict(src=M + 'vp_ssg/gun.md3', length_cm=70.0, drop=[0, 1], grip=(25.5, 0, 7.0),
+                  parts={'barrels': [4], 'shell': [2], 'shells': [2, 3]}),
+ 'chaingun': dict(src=M + 'vp_chaingun/gun.md3', length_cm=100.0, merge={10: M + 'vp_chaingun/rsr_mag.md3'}, not_length=[10],
+                  grip=(8.3, 0, 15.4), parts={'mag': [10], 'bolt': [1]}),
+ 'rocket':   dict(src=M + 'vp_rocketlauncher/rpg_wm.md3', length_cm=120.0, grip=(79.7, 0, 5.7), parts={}),
+ 'plasma':   dict(src=M + 'vp_plasmarifle/gun.md3', length_cm=90.0, grip=(17.5, 0, 12.2), parts={'mag': [1], 'bolt': [2]}),
+ 'bfg':      dict(src=M + 'vp_bfgheavy/gun.md3', length_cm=110.0, grip=(29.7, 0, 10.4), parts={}),
+}
+
+# which texture a surface wears when the MD3 does not say (Vanilla+ and the 1911 name theirs in MODELDEF)
+SKIN = {'napalm': {None: 'napalm1.png'}, 'tesla': {None: 'tesla1.png'}, 'colt': {None: '1911.png'},
+        'pistol': {None: 'WPN-9mm.png'}, 'shotgun': {None: 'WPN-GUNS-k1.png'}, 'ssg': {None: 'WPN-GUNS-k1.png'},
+        'chaingun': {None: 'Minigun.png', 10: 'AmmoBox.png'}, 'rocket': {None: 'rpg.png'}, 'plasma': {None: 'PlasmaRifle.png'},
+        'bfg': {None: 'bfg.png'}}
+BODY_SKIN = {}
+
+# ---- what each gun is and does -------------------------------------------------------------------------------------
+# parent: Bloom's class. slot / order: its Player.WeaponSlot and SelectionOrder. reserve / loaded: its ammo classes.
+# fire: its A_FireBullets (spread x, spread y, pellets, damage) or its projectile. tics: its whole fire time.
+# hold: the off hand's hold frame for the part it carries (lib/holds.py).  buzz: kick haptics (strength, tics, both hands).
+G = {}
+def gun(key, **k): k['key'] = key; G[key] = k
+
+CALEB = '+INVENTORY.RESTRICTABSOLUTELY; Inventory.RestrictedTo "Caleb"; VisibleToPlayerClass "Caleb";'
+DOOMDUDE = '+INVENTORY.RESTRICTABSOLUTELY; Inventory.RestrictedTo "DoomDude"; VisibleToPlayerClass "DoomDude";'
+MAG = dict(magout='rsqbm/magout', magin='rsqbm/magin', back='rsqbm/boltback', fwd='rsqbm/boltfwd', draw='rsqbm/draw')
+BRK = dict(open='rsqbm/breakopen', close='rsqbm/breakclose', load='rsqbm/shellin', eject='rsqbm/shellout', draw='rsqbm/draw')
+# ---- Caleb (Bloom's Actors/Blood_Weapons.txt)
+gun('sawedoff', floor='SOSP', cls='RSQBM_SawedOff', parent='SawedOff', spr='QMSO', tag='Sawed-Off', slot=3, order=55, flags=CALEB,
+    msg='$SAWDPICK', obit='$OB_SOFF', puff='ZBBulletPuff',
+    reserve='Shell2', loaded=None, cap=2, kind='break', per_load=0, hold='X', held='shell',
+    bullets=('DSSAWFIR', 7.2, 6.4, 10, 5), tics=11, auto=False, casing=None, break_case='ShotgunCasing',
+    alt=('ALT_BOTH', dict(rAltSpreadXY=7.2, rAltSpreadZ=6.4, rAltBullets=20, sFireBoth='"SAWNALT"')),
+    snd=BRK, kick=0.04, buzz=(0.8, 8, True), dual='Sawed-Off', also=['DoubleSawedOff'])
+gun('tommygun', floor='TOMP', cls='RSQBM_TommyGun', parent='TommyGun', spr='QMTG', tag='Tommy-Gun', slot=4, order=200, flags=CALEB,
+    msg='$TOMMPICK', obit='%o sung %k\'s tommy tune', puff='BulletPuff',
+    reserve='TommyClip', loaded=None, cap=50, kind='mag', hold='A', held='mag', bolt_travel=5.0, lock_back=False,
+    bullets=('weapons/TommyGun', 4.0, 3.0, 1, 5), tics=2, auto=True, casing='TommyGunCasing', case_flat='TommyGunCasing', eject='right',
+    alt=('ALT_SPRAY', dict(rAltSpreadXY=12.0, rAltSpreadZ=1.8, rAltBullets=1, rAltTics=2)),
+    snd=MAG, kick=0.012, buzz=(0.4, 3, False), dual='Tommy-Gun', also=['DoubleTommyGun'])
+gun('flaregun', floor='FGRN', cls='RSQBM_Flaregun', parent='Flaregun', spr='QMFG', tag='Flaregun', slot=2, order=1500, flags=CALEB,
+    msg='$FGUNPICK', obit='$OB_FGUN',
+    reserve='Flares', loaded=None, cap=0, kind='direct',
+    missile=('DSFLRFIR', 'FlareFire2'), tics=19, auto=False,
+    alt=('ALT_MISSILE', dict(rAltProjectile="'FlareAlt'", rAltCost=8, rAltTics=19, rAltInTics=3, rAltOnce='true', sAlt='"DSFLRFIR"')),
+    snd=dict(draw='rsqbm/draw'), kick=0.03, buzz=(0.6, 6, False), dual='Flaregun', also=['DoubleFlaregun'])
+gun('colt', floor='COLT', cls='RSQBM_Colt', parent='Colt', spr='QMCT', tag='Colt', slot=2, order=2200, flags=CALEB,
+    msg='$COLTPICK', obit='$OB_COLT', puff='BulletPuff',
+    reserve='TommyClip', loaded=None, cap=7, kind='mag', hold='A', held='mag', bolt_travel=2.5, lock_back=True,
+    bullets=('PISTOL', 5.6, 0, 1, 7), tics=12, auto=False, casing='TommyGunCasing', case_flat='TommyGunCasing', eject='right',
+    snd=MAG, kick=0.025, buzz=(0.35, 3, False), dual='Colt')
+gun('napalm', floor='NLAG', cls='RSQBM_Napalm', parent='NapalmLauncher', spr='QMNL', tag='Napalm Launcher', slot=5, order=900, flags=CALEB,
+    msg='$NAPLPICK', obit='$OB_NAPL',
+    reserve='GasolineCan', loaded=None, cap=0, kind='direct',
+    missile=('DSnapalm', 'NapalmRocket'), tics=17, auto=False,
+    alt=('ALT_MISSILE', dict(rAltProjectile="'NapalmRocketAlt1'", rAltCost=12, rAltTics=21, rAltInTics=1, rAltOnce='true', sAlt='"DSnaplm2"')),
+    snd=dict(draw='rsqbm/draw'), kick=0.05, buzz=(0.9, 10, True), dual='Napalm Launcher', also=['DoubleNapalmLauncher'])
+gun('tesla', floor='TSPI', cls='RSQBM_TeslaRifle', parent='TeslaRifle', spr='QMTS', tag='Tesla Rifle', slot=8, order=95, flags=CALEB,
+    msg='$TESLPICK', obit='$OB_TESL',
+    reserve='TeslaCharge', loaded=None, cap=0, kind='direct',
+    missile=('TESLFIR', 'TeslaProjectile'), tics=3, auto=True,
+    alt=('ALT_MISSILE', dict(rAltProjectile="'TeslaBallBig'", rAltCost=35, rAltTics=16, rAltInTics=38, rAltOnce='true', sAlt='"TESLWIX"', sAltIn='"TESLWI"')),
+    snd=dict(draw='rsqbm/draw'), kick=0.015, buzz=(0.45, 3, False), dual='Tesla Rifle', also=['DoubleTesla'])
+# ---- DoomDude (Bloom's Actors/Doom_Weapons.txt): Doom's attacks at Bloom's speeds
+gun('pistol', floor='PIST', cls='RSQBM_Pistol', parent='Pistol_', spr='QMPI', tag='Pistol', slot=2, order=1900, flags=DOOMDUDE,
+    msg='$PICKUP_PISTOL_DROPPED', obit='$OB_MPPISTOL', puff='BulletPuff',
+    reserve='Clip', loaded=None, cap=15, kind='mag', hold='A', held='mag', bolt_travel=2.5, lock_back=True,
+    bullets=('weapons/pistol', 5.6, 0, 1, 5), tics=14, auto=False, casing='TommyGunCasing', case_flat='TommyGunCasing', eject='right',
+    snd=MAG, kick=0.02, buzz=(0.3, 2, False), dual='Pistol', also=['DoublePistol_'])
+gun('shotgun', floor='SHOT', cls='RSQBM_Shotgun', parent='Shotgun_', spr='QMSG', tag='Shotgun', slot=3, order=1300, flags=DOOMDUDE,
+    msg='$GOTSHOTGUN', obit='$OB_MPSHOTGUN', puff='BulletPuff',
+    reserve='Shell', loaded=None, cap=0, kind='direct',
+    bullets=('weapons/shotgf', 5.6, 0, 7, 5), tics=44, auto=False, casing=None, case_flat='ShotgunCasing',
+    snd=dict(draw='rsqbm/draw'), kick=0.04, buzz=(0.7, 6, True), dual='Shotgun', also=['DualShotgun_'])
+gun('ssg', floor='SGN2', cls='RSQBM_SuperShotgun', parent='SuperShotgun_', spr='QMSS', tag='Super Shotgun', slot=3, order=400, flags=DOOMDUDE,
+    msg='$GOTSHOTGUN2', obit='$OB_MPSSHOTGUN', puff='BulletPuff',
+    reserve='Shell', loaded=None, cap=2, kind='break', per_load=0, hold='X', held='shell', extra=('shells', 'X_LOADED'),
+    bullets=('weapons/sshotf', 11.2, 7.1, 10, 5), tics=12, auto=False, casing=None, break_case='ShotgunCasing',
+    alt=('ALT_BOTH', dict(rAltSpreadXY=11.2, rAltSpreadZ=7.1, rAltBullets=20, sFireBoth='"weapons/sshotf"')),
+    snd=dict(open='weapons/sshoto', close='weapons/sshotc', load='weapons/sshotl', eject='rsqbm/shellout', draw='rsqbm/draw'),
+    kick=0.045, buzz=(0.85, 8, True), dual='Super Shotgun', also=['DualSuperShotgun_'])
+gun('chaingun', floor='MGUN', cls='RSQBM_Chaingun', parent='Chaingun_', spr='QMCG', tag='Chaingun', slot=4, order=700, flags=DOOMDUDE,
+    msg='$GOTCHAINGUN', obit='$OB_MPCHAINGUN', puff='BulletPuff',
+    reserve='Clip', loaded=None, cap=100, kind='mag', hold='E', held='mag', bolt_travel=1.0, lock_back=False,
+    bullets=('weapons/chngun', 5.6, 0, 1, 5), tics=1, auto=True, casing=None, case_flat='TommyGunCasing',
+    snd=MAG, kick=0.01, buzz=(0.4, 2, True), dual='Chaingun', also=['DoubleChaingun_'])
+gun('rocket', floor='LAUN', cls='RSQBM_RocketLauncher', parent='RocketLauncher_', spr='QMRL', tag='Rocket Launcher', slot=5, order=2500, flags=DOOMDUDE,
+    msg='$GOTLAUNCHER', obit='',
+    reserve='RocketAmmo', loaded=None, cap=0, kind='direct',
+    missile=('weapons/rocklf', 'Rocket'), tics=20, auto=False,
+    snd=dict(draw='rsqbm/draw'), kick=0.06, buzz=(0.9, 10, True), dual='Rocket Launcher', also=['DoubleRocketLauncher_'])
+gun('plasma', floor='PLAS', cls='RSQBM_PlasmaRifle', parent='PlasmaRifle_', spr='QMPR', tag='Plasma Rifle', slot=6, order=100, flags=DOOMDUDE,
+    msg='$GOTPLASMA', obit='',
+    reserve='Cell', loaded=None, cap=50, kind='mag', hold='E', held='mag', bolt_travel=1.0, lock_back=False,
+    missile=('weapons/plasmaf', 'PlasmaBall'), tics=3, auto=True,
+    snd=dict(magout='rsqbm/celout', magin='rsqbm/celin', back='rsqbm/celin', fwd='rsqbm/celin', draw='rsqbm/draw'),
+    kick=0.012, buzz=(0.35, 2, False), dual='Plasma Rifle', also=['DoublePlasmaRifle_'])
+gun('bfg', floor='BFUG', cls='RSQBM_BFG9000', parent='BFG9000_', spr='QMBF', tag='BFG 9000', slot=7, order=2800, flags=DOOMDUDE,
+    msg='$GOTBFG9000', obit='',
+    reserve='Cell', loaded=None, cap=0, kind='direct',
+    missile=('', 'BFGBall'), tics=40, auto=False, more=dict(rPreTics=30, sPre='"weapons/bfgf"', rPerShot=40),
+    snd=dict(draw='rsqbm/draw'), kick=0.08, buzz=(1.0, 16, True), dual='BFG 9000', also=['DualBFG9000_'])
+ORDER = ['sawedoff', 'tommygun', 'flaregun', 'colt', 'napalm', 'tesla', 'pistol', 'shotgun', 'ssg', 'chaingun', 'rocket', 'plasma', 'bfg']
+
+# Bloom's other weapons in the slots this set lays out (KEYCONF setslot replaces a slot's whole list)
+SLOT_KEEP = {3: ['SingleShotgun'], 6: ['ProximityDynamite', 'RemoteDynamite', 'Dynamite', 'FlameThrower_', 'FrostGun_'],
+             7: ['SprayCan', 'TeslaCannon_'], 8: ['HandGrenades']}
+
+# the set's own sounds, where Bloom has none for the action: RS CombatFX (rs_combatfx/sounds/<file>)
+SOUNDS = {
+ 'rsqbm/dry': 'shared/dry/DRYFIRE.wav',
+ 'rsqbm/magout': 'rifle/magout/LMGOUT.ogg',
+ 'rsqbm/magin': 'rifle/magin/LMGIN.ogg',
+ 'rsqbm/boltback': 'shared/cycle/RCOCK.ogg',
+ 'rsqbm/boltfwd': 'shared/cycle/RCOCK.ogg',
+ 'rsqbm/breakclose': 'breakaction/close/DSDBCLS.ogg',
+ 'rsqbm/shellin': 'breakaction/unsorted/SSGINS1.ogg',
+ 'rsqbm/shellout': 'breakaction/open/SSGOPEN2.ogg',
+ 'rsqbm/draw': 'shared/draw/WEAPDRAW.ogg',
+ 'rsqbm/breakopen': 'breakaction/open/SSGOPEN.ogg',
+ 'rsqbm/celout': 'shared/magout/PCOUT.ogg',
+ 'rsqbm/celin': 'shared/magin/PCIN.ogg',
+ 'rsqbm/railon': 'pistol/magin/PSRLFIN.ogg',
+ 'rsqbm/pouch': 'pistol/pickup/PISTPKUP.wav',
+ 'rsqbm/magfloor': 'pistol/magdrop/DeagleMagToss.wav',
+ 'rsqbm/kick': 'melee/unsorted/SWING1.ogg',
+ 'rsqbm/kickhit': 'melee/unsorted/PUNCH.ogg',
+}

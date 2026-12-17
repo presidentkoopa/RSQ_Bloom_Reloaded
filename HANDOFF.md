@@ -1,0 +1,14 @@
+# HANDOFF (2026-12-16)
+
+0.1: thirteen guns built from tools/lib/guns.py on RSQ Blood Reloaded's code (prefix RSQBM). Two rig runs on doom2 +
+BloomFINALVERSION.pk3 + RSQ Grenade, god mode, one per player class (+playerclass Caleb / Marine: DoomDude's display
+name is Marine). Bloom's screen shaders do not compile on the rig's software GL, so rig runs load /tmp/bloom_rigshaders.pk3
+(pass-through shaders) after Bloom; that file is never shipped. No RSQ Controls in rig runs.
+Shown: loads with no script error; every gun fires Bloom's shot and sound (FlareFire2, FlareAlt, NapalmRocket,
+NapalmRocketAlt1, TeslaProjectile, TeslaBallBig, RocketX, PlasmaBallX, BFGBallX); alts work; reloads start; kick on every
+gun; the off-hand Colt and Pistol fire after Dual; RSQ Grenade throws. Not shown: a full hand reload, left hand.
+
+Known: the chaingun fires every 2nd tic (a shot takes 2 tics in gun.zs); Bloom's fires every tic.
+Choices the owner may change: magazine sizes (tommy 50, Colt 7, pistol 15, chaingun 100, plasma 50); Super Shotgun
+primary is one barrel, alt both (Bloom's fires both every pull); shotgun, rocket launcher and BFG never reload.
+Next: the rest of Bloom's weapons (see README), Bloom's hybrids need meshes; full hand-reload test.

@@ -1,0 +1,11 @@
+RSQ Bloom Reloaded: credits
+
+BlooM (the parent mod this set runs on): concept by Drugod and Rolls3D; ACS, DECORATE and maps by Drugod; ACS, DECORATE
+and tweaks by Ozymandias81; sprites, new weapons, textures and 3D models by Rolls3D; and everyone in Bloom's
+CREDITS_BlooM.txt. Blood's art and sounds are Monolith's.
+
+VR meshes: Caleb's Blood guns from iAmErmac's ZBloody Hell VR weapons pack; the Colt is Weapons of Saturn Reloaded's
+1911; the Marine's guns are Vanilla+'s (RS_VR_Weapons) meshes.
+Reload, draw and dry-fire sounds: RS Combat FX. Code: RSQ Blood Reloaded / RSQ Golden Souls Reloaded / BD22 VR Reloaded.
+
+No licence text came with Bloom or with Ermac's pack. The set ships none of Bloom's files and plays its sounds by name.
