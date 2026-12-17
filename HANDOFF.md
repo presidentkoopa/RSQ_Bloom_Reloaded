@@ -39,3 +39,7 @@ textures, so each cube skin (a palette, one 4 x 4 cell a colour) needs GLDEFS en
 
 Rig robot, cube look, both hands (2026-12-16, robot_*_c2): every hand reload passes, 29 of 30 test shots fired (the last, a Tommy
 Gun loaded and chambered, never saw its trigger press: the rig's slow software GL; the test shot now holds 20 tics).
+
+Actions and menus (2026-12-17): Auto Slide Release is off by default (series standard): after a dry reload the off hand pulls
+the charging handle, slide or bolt; the rig robot racks every such gun in both hands and it chambers and fires. The Test and
+Debug page now shows its tooltips (it lacked the tooltip menu class).
