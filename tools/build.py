@@ -83,24 +83,38 @@ def measure(key, P):
     A = np.concatenate([pts(n) for n in P if n not in ('shell',)])
     tip = A[A[:, 0] > A[:, 0].max() - 0.5]
     R['muzzle'] = np.array([A[:, 0].max(), (tip[:, 1].min() + tip[:, 1].max()) / 2, (tip[:, 2].min() + tip[:, 2].max()) / 2])
+    if g.get('extra', (None, None))[1] == 'X_SPIN':	# the barrels turn on their own axis
+        Sp = pts(g['extra'][0]); R['spin'] = np.array([Sp[:, 0].min(), (Sp[:, 1].min() + Sp[:, 1].max()) / 2, (Sp[:, 2].min() + Sp[:, 2].max()) / 2])
     if key == 'cannon': R['muzzle'][1:] = [0.0, (A[:, 2].min() + A[:, 2].max()) / 2]
     if g.get('muzzle_top'): R['muzzle'] = np.array([A[:, 0].max(), 0.0, A[:, 2].max() - 1.0])	# a nozzle on top (the Spray Can)
     if g['kind'] == 'mag':
-        M = pts('mag'); top, bot = ends(M, (0, 0, 1))
-        top[2] = M[:, 2].max(); bot[2] = M[:, 2].min()
-        R.update(magtop=top, magbot=bot, maggrab=bot + np.array([0, 0, min(6.0, (top[2] - bot[2]) * 0.4)]), rail=np.array([0.0, 0.0, 1.0]))
-        Bt = pts('bolt'); side = Bt[np.abs(Bt[:, 1]) > np.abs(Bt[:, 1]).max() - 1.0]
-        R['boltgrab'] = side.mean(0)
-        body = pts('body'); c = Bt.mean(0)
-        near = body[(np.abs(body[:, 0] - c[0]) < 5) & (np.abs(body[:, 2] - c[2]) < 3)]
-        R['eject'] = np.array([c[0], (near[:, 1].min() if len(near) else -2.5) - 0.3, c[2]])
+        # a magazine under the gun goes in upward; one on top goes in downward
+        M = pts('mag'); body = pts('body'); up = M[:, 2].mean() < body[:, 2].mean() or g.get('mag_up')
+        top, bot = ends(M, (0, 0, 1))
+        if up: top[2] = M[:, 2].max(); bot[2] = M[:, 2].min()
+        else: top, bot = bot, top; top[2] = M[:, 2].min(); bot[2] = M[:, 2].max()
+        rail = np.array([0.0, 0.0, 1.0 if up else -1.0])
+        if np.linalg.norm((top - bot)[:2]) > 0.4 * abs(top[2] - bot[2]):	# a tank, cell or housing that is not one straight stick: straight into its seat
+            c = (M.min(0) + M.max(0)) / 2; top[:2] = c[:2]; bot[:2] = c[:2]
+        R.update(magtop=top, magbot=bot, maggrab=bot + rail * min(6.0, abs(top[2] - bot[2]) * 0.4), rail=rail)
+        if g.get('action') != 'A_NONE':		# a tank, cell or battery has nothing to rack
+            Bt = pts('bolt'); side = Bt[np.abs(Bt[:, 1]) > np.abs(Bt[:, 1]).max() - 1.0]
+            R['boltgrab'] = side.mean(0)
+            c = Bt.mean(0)
+            near = body[(np.abs(body[:, 0] - c[0]) < 5) & (np.abs(body[:, 2] - c[2]) < 3)]
+            R['eject'] = np.array([c[0], (near[:, 1].min() if len(near) else -2.5) - 0.3, c[2]])
+    if g['kind'] == 'muzzle':
+        # one round at a time in at the muzzle, along the bore: the port a round's radius inside the mouth
+        Bl = pts(g['held']); r = (Bl[:, 0].max() - Bl[:, 0].min()) / 2
+        R.update(port=R['muzzle'] - np.array([r, 0.0, 0.0]))
     if g['kind'] == 'cylinder':
         C = pts('cylinder'); lo, hi = C.min(0), C.max(0); c = (lo + hi) / 2
         R.update(port=np.array([lo[0], c[1], c[2]]), grab=c)
     if g['kind'] == 'break':
         Bz = np.concatenate([s['xyz'] for s in P['barrels']]); lo, hi = Bz.min(0), Bz.max(0)
         zc = (lo[2] + hi[2]) / 2
-        R.update(port=np.array([lo[0], 0.0, zc]), grab=np.array([lo[0] + 20.0, 0.0, zc]), hinge=np.array([lo[0] + 6.0, 0.0, lo[2] - 1.0]))
+        L = hi[0] - lo[0]		# a short barrel (the Flare Gun's) is grabbed near its muzzle and hinges near its breech
+        R.update(port=np.array([lo[0], 0.0, zc]), grab=np.array([lo[0] + min(20.0, L - 2.0), 0.0, zc]), hinge=np.array([lo[0] + min(6.0, 0.3 * L), 0.0, lo[2] - 1.0]))
     if g['kind'] == 'pump':
         # all from our mesh (owner: the old RS VR Weapons cards are not to be trusted). Grip at the origin, cm.
         Pm = pts('pump'); body = pts('body'); R['grab'] = Pm.mean(0)
@@ -162,9 +176,10 @@ def zname(n): return "'%s'" % n if n else "'None'"
 def frames(key):
     """sprite frame -> part: A body, B magazine, C action, D extra, E the loose round in the off hand"""
     g = G[key]; f = {}
-    if g['kind'] == 'mag': f['B'] = 'mag'; f['C'] = 'bolt'
+    if g['kind'] == 'mag': f['B'] = 'mag'; f.update({'C': 'bolt'} if g.get('action') != 'A_NONE' else {})
     if g['kind'] == 'cylinder': f['C'] = 'cylinder'; f['E'] = g['held']
     if g['kind'] == 'break': f['C'] = 'barrels'; f['E'] = g['held']
+    if g['kind'] == 'muzzle': f['E'] = g['held']
     if g['kind'] == 'pump': f['C'] = 'pump'; f['E'] = g['held']
     if 'extra' in g: f['D'] = g['extra'][0]
     return f
@@ -184,10 +199,13 @@ def gun_class(key, R, h):
     a = lambda t: L.append('\t\t' + t)
     a("RigAmmo(%s, %s, %s, '%s', %d);" % (zname(g['parent']), zname(g['reserve']), zname(g['loaded']), g['spr'], g['cap']))
     if g['kind'] == 'mag':
-        a('RigMag(%s, (0, 0, 1), 0.08, %s, %s);' % (v3(R['magtop']), v3(R['maggrab']), v3(R['magbot'])))
-        a('RigAction(%s, %s, (-1, 0, 0), %.3f);%s' % (g.get('action', 'A_CLOSED'), v3(R['boltgrab']), g['bolt_travel'] / 100.0, ' rLockBack = true;' if g.get('lock_back') else ''))
-        a('RigSounds("%s", "%s", "%s", "%s", "%s");' % (s['magout'], s['magin'], s['back'], s['fwd'], s['magin']))
-        a('rEject = %s; rEjectMode = 1;' % v3(R['eject']))
+        a('RigMag(%s, (%g, %g, %g), 0.08, %s, %s);' % (v3(R['magtop']), *R['rail'], v3(R['maggrab']), v3(R['magbot'])))	# rail: a direction, not cm
+        if g.get('action') == 'A_NONE':		# a tank, cell or battery: out and in, nothing to rack
+            a('RigSounds("%s", "%s", "%s", "%s", "%s");' % (s['magout'], s['magin'], s['magin'], s['magin'], s['magin']))
+        else:
+            a('RigAction(%s, %s, (-1, 0, 0), %.3f);%s' % (g.get('action', 'A_CLOSED'), v3(R['boltgrab']), g['bolt_travel'] / 100.0, ' rLockBack = true;' if g.get('lock_back') else ''))
+            a('RigSounds("%s", "%s", "%s", "%s", "%s");' % (s['magout'], s['magin'], s['back'], s['fwd'], s['magin']))
+            a('rEject = %s; rEjectMode = 1;' % v3(R['eject']))
     elif g['kind'] == 'cylinder':
         a('RigPort(%s, %s, %d, true);' % (v3(R['port']), v3(R['port']), g['per_load']))
         a('RigAction(A_BREAK, %s, (0, 1, 0), 0.040);	// the cylinder swings out to the left' % v3(R['grab']))
@@ -205,6 +223,10 @@ def gun_class(key, R, h):
         a('RigAction(A_MANUAL, %s, (-1, 0, 0), %.4f);	// the pump: back, then forward' % (v3(R['grab']), R['travel'] / 100.0))
         a('RigSounds("%s", "%s", "%s", "%s", "%s");' % (s['load'], s['load'], s['back'], s['fwd'], s['load']))
         a('rEject = %s; rEjectMode = 1;	// the empty out of the side port' % v3(R['port']))
+    elif g['kind'] == 'muzzle':
+        # one at a time into the muzzle, nothing to open (what is loaded shows in the bore)
+        a('RigPort(%s, %s, %d, false);	// the muzzle' % (v3(R['port']), v3(R['port']), g['per_load']))
+        a('RigSounds("%s", "%s", "%s", "%s", "%s");' % (s['load'], s['load'], s['load'], s['load'], s['load']))
     else:
         a('rFeed = F_DIRECT;')
     if 'bullets' in g:
@@ -219,6 +241,7 @@ def gun_class(key, R, h):
         a('rAlt = %s;%s' % (g['alt'][0], ''.join(' %s = %s;' % kv for kv in g['alt'][1].items())))
     if 'more' in g: a(' '.join('%s = %s;' % kv for kv in g['more'].items()))
     if 'extra' in g: a('rExtra = %s;%s' % (g['extra'][1], ' rExtraRides = true;' if g['kind'] in ('cylinder', 'break') else ''))
+    if 'spin' in R: a('rSpinPivot = %s;' % v3(R['spin']))
     if 'scope' in R: a('rScope = %s;' % v3(R['scope']))
     a('rMuzzle = %s;' % v3(R['muzzle']))
     a('rKick = %.3f; rBuzz = %.2f; rBuzzTics = %d; rBuzzBoth = %s;' % (g['kick'], g['buzz'][0], g['buzz'][1], 'true' if g['buzz'][2] else 'false'))

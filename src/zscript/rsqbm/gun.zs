@@ -1171,6 +1171,32 @@ class RSQBM_Gun : Weapon abstract
 		Throw(CaseOf(rCasing));
 	}
 
+	// ALT_MISSILE's cost: from the reserve on a gun that fires from it, else from what is loaded (shared with Golden Souls:
+	// its Spike Gun's bomb takes ten spikes from the magazine)
+	bool AltHas(int n)
+	{
+		if (direct) return Ammo1 && Ammo1.Amount >= n;
+		if (!CanShoot()) return false;
+		// a gun that holds fewer than the cost (the Flare Gun's starburst, 8 flares, from its one): the loaded round and the
+		// rest from the reserve
+		if (rMagCap < n) return Loaded() >= 1 && Loaded() + (Ammo1 ? Ammo1.Amount : 0) >= n;
+		return Loaded() >= max(1, n);
+	}
+	void AltSpend(int n)
+	{
+		if (direct)
+		{
+			if (!(sv_infiniteammo || (Owner && Owner.FindInventory('PowerInfiniteAmmo', true)))) Ammo1.Amount -= n;
+			return;
+		}
+		if (rMagCap < n)
+		{
+			if (Ammo1 && !(sv_infiniteammo || (Owner && Owner.FindInventory('PowerInfiniteAmmo', true)))) Ammo1.Amount = max(0, Ammo1.Amount - (n - Loaded()));
+		}
+		else magRounds = max(0, magRounds - max(0, n - 1));
+		Shot();
+	}
+
 	void Shot()
 	{
 		let rc = Owner && Owner.player ? CVar.GetCVar("rsq_recoil", Owner.player) : null;
@@ -1462,7 +1488,7 @@ class RSQBM_Gun : Weapon abstract
 			return ResolveState("AltMissileFire");
 		}
 		// ALT_MISSILE
-		if (!w.Ammo1 || w.Ammo1.Amount < w.rAltCost) return ResolveState("Dry");
+		if (!w.AltHas(w.rAltCost)) { if (!w.direct && w.PointedDown(PlayerPawn(self))) { w.QuickReload(PlayerPawn(self)); w.needRelease = true; return ResolveState("AltHeld"); } return ResolveState("Dry"); }
 		if (w.sAltIn) A_StartSound(w.sAltIn, CHAN_AUTO);
 		return ResolveState("AltMissile");
 	}
@@ -1488,9 +1514,9 @@ class RSQBM_Gun : Weapon abstract
 		}
 		if (w.rAltOnce && w.altShots > 0) return ResolveState("AltMissileEnd");
 		class<Actor> pr = RSQBM_Util.ClsActor(w.rAltProjectile);
-		if (!pr || !w.Ammo1 || w.Ammo1.Amount < w.rAltCost) return ResolveState("AltMissileEnd");
+		if (!pr || !w.AltHas(w.rAltCost)) return ResolveState("AltMissileEnd");
 		w.altShots++;
-		if (!(sv_infiniteammo || FindInventory('PowerInfiniteAmmo', true))) w.Ammo1.Amount -= w.rAltCost;
+		w.AltSpend(w.rAltCost);
 		if (w.sAlt) A_StartSound(w.sAlt, w.FireChan());
 		A_AlertMonsters();
 		if (w.rAltCount > 1)

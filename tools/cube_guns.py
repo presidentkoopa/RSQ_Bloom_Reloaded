@@ -33,25 +33,25 @@ GUNS = {
  'pitchfork': dict(forge='pitchfork', parts={}, grip=(0, 0)),
  'sawedoff': dict(vox='Voxels/SOSPA.kvx', parts={'barrels': (0, 99, 26, 99, 0, 99)}, grip=(8, 8), shell=True),
  'tommygun': dict(vox='Voxels/TOMPA.kvx', parts={'mag': (0, 99, 69, 79, 7, 99), 'bolt': (10, 17, 38, 46, 0, 1)}, grip=(55, 15)),
- 'flaregun': dict(vox='Voxels/FGRNA.kvx', parts={}, grip=(6, 12)),
+ 'flaregun': dict(vox='Voxels/FGRNA.kvx', parts={'barrels': (0, 99, 21, 99, 0, 5)}, grip=(6, 12), flare=25.0),	# the barrel tips down; a flare to hold
  'colt':     dict(obj=True, vox='Voxels/COLTA.kvx', parts={}, grip=(0, 0)),
- 'napalm':   dict(vox='Voxels/NLAGA.kvx', parts={}, grip=(8, 12)),
- 'tesla':    dict(vox='Voxels/TSPIA.kvx', parts={}, grip=(14, 14)),
+ 'napalm':   dict(vox='Voxels/NLAGA.kvx', parts={'mag': (0, 99, 33, 58, 7, 15)}, grip=(8, 12)),	# the fuel canister under the barrel
+ 'tesla':    dict(vox='Voxels/TSPIA.kvx', parts={'mag': (0, 99, 19, 39, 0, 11)}, grip=(14, 14)),	# the copper coil housing: the battery
  'pistol':   dict(vox='Voxels/Vanilla/PISTA.kvx', parts={'mag': (0, 99, 2, 9, 8, 99), 'bolt': (0, 99, 5, 99, 0, 4)}, grip=(5, 9)),
  'shotgun':  dict(vox='Voxels/Vanilla/SHOTA.kvx', parts={'pump': (0, 99, 40, 56, 4, 8)}, grip=(15, 8), shell=True),	# the pump: its wooden forend
  'ssg':      dict(vox='Voxels/Vanilla/SGN2A.kvx', parts={'barrels': (0, 99, 25, 99, 0, 99)}, grip=(16, 8), shell=True, shells=(25, 2)),
- 'chaingun': dict(vox='Voxels/Vanilla/MGUNA.kvx', parts={'mag': (0, 99, 15, 24, 0, 8), 'bolt': (0, 99, 25, 28, 0, 1)}, grip=(6, 12)),
- 'rocket':   dict(vox='Voxels/Vanilla/LAUNA.kvx', parts={}, grip=(15, 12)),
+ 'chaingun': dict(vox='Voxels/Vanilla/MGUNA.kvx', parts={'mag': (0, 99, 15, 24, 0, 8), 'bolt': (0, 99, 25, 28, 0, 1), 'barrels': (0, 99, 29, 99, 0, 9)}, grip=(6, 12)),
+ 'rocket':   dict(vox='Voxels/Vanilla/LAUNA.kvx', parts={'cylinder': (0, 99, 28, 44, 5, 11)}, grip=(15, 12), rockets=(120.0, 44, 8)),	# the ribbed drum; its rockets
  'plasma':   dict(vox='Voxels/Vanilla/PLASA.kvx', parts={'mag': (0, 99, 25, 38, 2, 11), 'bolt': (0, 99, 12, 16, 0, 2)}, grip=(9, 11)),
- 'bfg':      dict(vox='Voxels/Vanilla/BFUGA.kvx', parts={}, grip=(25, 30)),
+ 'bfg':      dict(vox='Voxels/Vanilla/BFUGA.kvx', parts={'mag': (0, 99, 38, 52, 25, 34)}, grip=(25, 30)),	# the cell block under the barrel
  # the rest of Caleb's and Bloom's own: no model of their own, so this is their model in both looks
  'singleshot':  dict(vox='Voxels/SBSSA.kvx', parts={'barrels': (0, 99, 25, 99, 0, 99)}, grip=(7, 10), shell=True),
  'spraycan':    dict(vox='Voxels/SPRYA.kvx', parts={}, grip=(6, 20)),
  'lifeleech':   dict(vox='Voxels/LLSPA.kvx', parts={}, grip=(36, 9), turn='zfwd'),
  # the pickup is the tank and the wand side by side: only the wand is held (keep: x0 x1 y0 y1 z0 z1 of the voxel, owner to confirm)
- 'flamer':      dict(vox='Voxels/PMAWA.kvx', parts={}, grip=(22, 27), keep=(14, 99, 0, 99, 16, 99)),
- 'frostgun':    dict(vox='Voxels/FROSA.kvx', parts={}, grip=(11, 10)),
- 'teslacannon': dict(vox='Voxels/TEDWA.kvx', parts={}, grip=(12, 10)),
+ 'flamer':      dict(vox='Voxels/PMAWA.kvx', parts={'mag': (0, 99, 25, 35, 24, 28)}, grip=(22, 27), keep=(14, 99, 0, 99, 16, 99)),	# the fuel tank
+ 'frostgun':    dict(vox='Voxels/FROSA.kvx', parts={'mag': (0, 99, 25, 35, 3, 6)}, grip=(11, 10)),	# the coolant cells
+ 'teslacannon': dict(vox='Voxels/TEDWA.kvx', parts={'mag': (0, 99, 1, 9, 3, 7)}, grip=(12, 10)),	# the battery in the stock
 }
 
 
@@ -142,6 +142,24 @@ def voxel_model(key, g):
         for cy in (-0.55 * UP / 2.0, 0.55 * UP / 2.0):
             m.cyl(by * UP / 4.0 - 0.1, by * UP / 4.0 + 2.0 * UP / 4.0 * 2, cy, cz, r, (170, 30, 26), size=0.25, edge=0.25)
             m.cyl(by * UP / 4.0 - 0.1, by * UP / 4.0 + 0.3 * UP / 4.0 * 2, cy, cz, r * 1.06, (200, 160, 70), size=0.25, edge=0.25)
+    # main cubes from voxel coordinates (as m.vox_px below), and per centimetre of the real gun
+    vx = lambda vy: vy * UP / 4.0
+    vz = lambda v: (zs - 1 - v * UP + 0.5) / 4.0
+    if g.get('flare'):		# the Flare Gun's flare to hold (12-gauge size: 7 x 2.4 cm), red hull and brass head, by the stock
+        cm = ys / 4.0 / g['flare']; m.part = 'flare'; top = zs / 4.0 + 1.5 * cm
+        m.cyl(0.5 * cm, 7.5 * cm, 0.0, top, 1.2 * cm, (170, 30, 26), size=0.25, edge=0.25)
+        m.cyl(0.3 * cm, 1.5 * cm, 0.0, top, 1.3 * cm, (200, 160, 70), size=0.25, edge=0.25)
+    if g.get('rockets'):	# the Rocket Launcher: a rocket to hold, and the noses of the seven loaded ones in the drum's front
+        L, dy, dz = g['rockets']; cm = ys / 4.0 / L
+        olive, nose, steel = (96, 100, 60), (150, 40, 30), (110, 110, 116)		# Doom's rocket: olive body, red nose
+        m.part = 'rocket'; top = zs / 4.0 + 4.0 * cm
+        m.cyl(1.0 * cm, 15.0 * cm, 0.0, top, 2.5 * cm, olive, size=0.25, edge=0.25)
+        m.cyl(15.0 * cm, 20.0 * cm, 0.0, top, 2.5 * cm, nose, r1=0.6 * cm, size=0.25, edge=0.25)
+        m.cyl(0.0, 1.0 * cm, 0.0, top, 2.0 * cm, steel, size=0.25, edge=0.25)
+        m.part = 'rockets'; cx, cz = vx(dy), vz(dz)
+        for i in range(7):
+            a = 2 * math.pi * i / 7; ry, rz = 3.2 * cm * math.cos(a), 3.2 * cm * math.sin(a)
+            m.cyl(cx - 1.0 * cm, cx + 3.0 * cm, ry, cz + rz, 1.4 * cm, nose, r1=0.4 * cm, size=0.25, edge=0.25)
     joined = forge_sprite.join_blocks(m)
     m.vox_px = lambda vy, vz, zs=zs: (vy * UP / 4.0, 0.0, (zs - 1 - vz * UP + 0.5) / 4.0)
     m.notes.append('%s: %d x %d x %d voxels, %d filled, %d blocks joined' % (g['vox'], xs, ys, zs, len(filled), joined))
@@ -204,7 +222,10 @@ def write(key, m):
 
 def main():
     os.makedirs(OUT, exist_ok=True); info = {}
+    only = [k for k in os.environ.get('ONLY', '').split(',') if k]		# ONLY=rocket,bfg: remake just these
+    if only: info = json.load(open(os.path.join(OUT, 'cube_parts.json')))
     for key, g in GUNS.items():
+        if only and key not in only: continue
         if g.get('obj'):	# a real-world gun (owner): our model's shape, the parent's colours for it
             # painted from Bloom's own voxel: its side view is the sprite, the model's texture only shades it
             m = meshcube.model(forge, forge_sprite.join_blocks, os.path.join(REPO, 'out', 'tree', 'models', 'rsqbm', key), key,

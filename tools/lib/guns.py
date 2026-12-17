@@ -14,17 +14,19 @@ MESH = {
  'tommygun': dict(src=M + 'tommygun/tommygun.md3', frame=3, length_cm=86.0, grip=(35.5, 0, 11.0),
                   cut={10: (0, (44.0, 51.5, -12, 12, -1, 23)), 11: (0, (31.5, 34.0, -1.5, 1.5, 25.5, 29))},
                   parts={'mag': [10], 'bolt': [11]}),
- 'flaregun': dict(src=M + 'flaregun/flaregun.md3', frame=3, length_cm=25.0, grip=(5.7, 0, 3.3), parts={}),
+ 'flaregun': dict(src=M + 'flaregun/flaregun.md3', frame=3, length_cm=25.0, grip=(5.7, 0, 3.3), cut={10: (0, (8.0, 25.5, -5, 5, 7.5, 15.5))},
+                  merge={11: M + 'flaregun/flare.md3'}, not_length=[11], parts={'barrels': [10], 'flare': [11]}),	# the barrel tips down on its hinge; the flare: tools/make_flare_shell.py
  # weapons with no model of their own: the cube gun from Bloom's voxel is the model in both looks (cube_parts.json grip)
  'singleshot': dict(src=M + 'cube/singleshot.md3', length_cm=70.0, cube_only=True, parts={'barrels': [1], 'shell': [2]}),
  'pitchfork': dict(src=M + 'cube/pitchfork.md3', length_cm=110.0, cube_only=True, parts={}),
  'spraycan':   dict(src=M + 'cube/spraycan.md3', length_cm=6.5, cube_only=True, parts={}),
  'lifeleech':  dict(src=M + 'cube/lifeleech.md3', length_cm=60.0, cube_only=True, parts={}),
- 'flamer':     dict(src=M + 'cube/flamer.md3', length_cm=70.0, cube_only=True, parts={}),
- 'frostgun':   dict(src=M + 'cube/frostgun.md3', length_cm=90.0, cube_only=True, parts={}),
- 'teslacannon': dict(src=M + 'cube/teslacannon.md3', length_cm=110.0, cube_only=True, parts={}),
- 'napalm':   dict(src=M + 'napalm/napalm.md3', frame=3, length_cm=78.0, grip=(17.6, 0, 8.6), parts={}),
- 'tesla':    dict(src=M + 'teslagun/teslagun.md3', frame=4, length_cm=92.0, grip=(20.0, 0, 7.0), parts={}),
+ 'flamer':     dict(src=M + 'cube/flamer.md3', length_cm=70.0, cube_only=True, parts={'mag': []}),	# the fuel tank
+ 'frostgun':   dict(src=M + 'cube/frostgun.md3', length_cm=90.0, cube_only=True, parts={'mag': []}),	# the coolant cells
+ 'teslacannon': dict(src=M + 'cube/teslacannon.md3', length_cm=110.0, cube_only=True, parts={'mag': []}),	# the battery in the stock
+ 'napalm':   dict(src=M + 'napalm/napalm.md3', frame=3, length_cm=78.0, grip=(17.6, 0, 8.6), parts={'mag': [1]}),	# the fuel canister under it
+ 'tesla':    dict(src=M + 'teslagun/teslagun.md3', frame=4, length_cm=92.0, grip=(20.0, 0, 7.0), cut={10: (0, (35.0, 58.0, -8, 8, 15.0, 33.5))},
+                  parts={'mag': [10]}),	# the coil housing on top lifts out: the battery
  # Caleb's Colt: Weapons of Saturn's 1911 (magazine, slide)
  'colt':     dict(src=M + 'ws_1911/bw_1911.md3', length_cm=21.6, grip=(5.3, 0, 4.4), parts={'mag': [4], 'bolt': [3]}),
  # DoomDude's Doom guns: Vanilla+'s meshes (grip: 3.5 cm behind and below each trigger)
@@ -35,10 +37,12 @@ MESH = {
  'ssg':      dict(src=M + 'vp_ssg/gun.md3', length_cm=70.0, drop=[0, 1], grip=(25.5, 0, 7.0),
                   parts={'barrels': [4], 'shell': [2], 'shells': [2, 3]}),
  'chaingun': dict(src=M + 'vp_chaingun/gun.md3', length_cm=100.0, merge={10: M + 'vp_chaingun/rsr_mag.md3'}, not_length=[10],
-                  grip=(8.3, 0, 15.4), parts={'mag': [10], 'bolt': [1]}),
- 'rocket':   dict(src=M + 'vp_rocketlauncher/rpg_wm.md3', length_cm=120.0, grip=(79.7, 0, 5.7), parts={}),
+                  grip=(8.3, 0, 15.4), parts={'mag': [10], 'bolt': [1], 'barrels': [2]}),	# the barrels spin
+ 'rocket':   dict(src=M + 'vp_rocketlauncher/rpg_wm.md3', length_cm=120.0, grip=(79.7, 0, 5.7),
+                  parts={'cylinder': [2], 'rockets': [3, 4, 5, 6, 7, 8, 9], 'rocket': [3]}),	# its seven-rocket drum
  'plasma':   dict(src=M + 'vp_plasmarifle/gun.md3', length_cm=90.0, grip=(17.5, 0, 12.2), parts={'mag': [1], 'bolt': [2]}),
- 'bfg':      dict(src=M + 'vp_bfgheavy/gun.md3', length_cm=110.0, grip=(29.7, 0, 10.4), parts={}),
+ 'bfg':      dict(src=M + 'vp_bfgheavy/gun.md3', length_cm=110.0, grip=(29.7, 0, 10.4), cut={10: (0, (40.5, 67.2, -11, 11, 6.3, 13.2))},
+                  parts={'mag': [10]}),	# the cell block under the barrel
 }
 
 # which texture a surface wears when the MD3 does not say (Vanilla+ and the 1911 name theirs in MODELDEF)
@@ -86,10 +90,12 @@ gun('tommygun', floor='TOMP', cls='RSQBM_TommyGun', parent='TommyGun', spr='QMTG
     snd=MAG, kick=0.012, buzz=(0.4, 3, False), dual='Tommy-Gun', also=['DoubleTommyGun'])
 gun('flaregun', floor='FGRN', cls='RSQBM_Flaregun', parent='Flaregun', spr='QMFG', tag='Flaregun', slot=2, order=1500, flags=CALEB,
     msg='$FGUNPICK', obit='$OB_FGUN',
-    reserve='Flares', loaded=None, cap=0, kind='direct',
+    # breaks open for one flare by hand (a real flare pistol); the starburst: the loaded flare and 7 more from the reserve
+    reserve='Flares', loaded=None, cap=1, kind='break', per_load=1, hold='X', held='flare', break_case=None,
     missile=('DSFLRFIR', 'FlareFire2'), tics=19, auto=False,
     alt=('ALT_MISSILE', dict(rAltProjectile="'FlareAlt'", rAltCost=8, rAltTics=19, rAltInTics=3, rAltOnce='true', sAlt='"DSFLRFIR"')),
-    snd=dict(draw='rsqbm/draw'), kick=0.03, buzz=(0.6, 6, False), dual='Flaregun', also=['DoubleFlaregun'])
+    snd=dict(open='rsqbm/breakopen', close='rsqbm/breakclose', load='rsqbm/shellin', eject='rsqbm/shellout', draw='rsqbm/draw'),
+    kick=0.03, buzz=(0.6, 6, False), dual='Flaregun', also=['DoubleFlaregun'])
 gun('colt', floor='COLT', cls='RSQBM_Colt', parent='Colt', spr='QMCT', tag='Colt', slot=2, order=2200, flags=CALEB,
     msg='$COLTPICK', obit='$OB_COLT', puff='BulletPuff',
     reserve='TommyClip', loaded=None, cap=7, kind='mag', hold='A', held='mag', bolt_travel=2.5, lock_back=True,
@@ -97,16 +103,18 @@ gun('colt', floor='COLT', cls='RSQBM_Colt', parent='Colt', spr='QMCT', tag='Colt
     snd=MAG, kick=0.025, buzz=(0.35, 3, False), dual='Colt')
 gun('napalm', floor='NLAG', cls='RSQBM_Napalm', parent='NapalmLauncher', spr='QMNL', tag='Napalm Launcher', slot=5, order=900, flags=CALEB,
     msg='$NAPLPICK', obit='$OB_NAPL',
-    reserve='GasolineCan', loaded=None, cap=0, kind='direct',
+    # a 50-load fuel canister under it, swapped by hand (its alt takes 12 from it)
+    reserve='GasolineCan', loaded=None, cap=50, kind='mag', action='A_NONE', hold='K', held='mag',
     missile=('DSnapalm', 'NapalmRocket'), tics=17, auto=False,
     alt=('ALT_MISSILE', dict(rAltProjectile="'NapalmRocketAlt1'", rAltCost=12, rAltTics=21, rAltInTics=1, rAltOnce='true', sAlt='"DSnaplm2"')),
-    snd=dict(draw='rsqbm/draw'), kick=0.05, buzz=(0.9, 10, True), dual='Napalm Launcher', also=['DoubleNapalmLauncher'])
+    snd=dict(magout='rsqbm/magout', magin='rsqbm/magin', draw='rsqbm/draw'), kick=0.05, buzz=(0.9, 10, True), dual='Napalm Launcher', also=['DoubleNapalmLauncher'])
 gun('tesla', floor='TSPI', cls='RSQBM_TeslaRifle', parent='TeslaRifle', spr='QMTS', tag='Tesla Rifle', slot=8, order=95, flags=CALEB,
     msg='$TESLPICK', obit='$OB_TESL',
-    reserve='TeslaCharge', loaded=None, cap=0, kind='direct',
+    # a 100-charge battery, the coil housing on top, lifted out and set back by hand (its big ball takes 35 from it)
+    reserve='TeslaCharge', loaded=None, cap=100, kind='mag', action='A_NONE', hold='G', held='mag',
     missile=('TESLFIR', 'TeslaProjectile'), tics=3, auto=True,
     alt=('ALT_MISSILE', dict(rAltProjectile="'TeslaBallBig'", rAltCost=35, rAltTics=16, rAltInTics=38, rAltOnce='true', sAlt='"TESLWIX"', sAltIn='"TESLWI"')),
-    snd=dict(draw='rsqbm/draw'), kick=0.015, buzz=(0.45, 3, False), dual='Tesla Rifle', also=['DoubleTesla'])
+    snd=dict(magout='rsqbm/celout', magin='rsqbm/celin', draw='rsqbm/draw'), kick=0.015, buzz=(0.45, 3, False), dual='Tesla Rifle', also=['DoubleTesla'])
 # The Single Barrel Shotgun (Actors/Blood_Weapons.txt SingleShotgun: A_FireBullets(7.2, 6.4, 7, 5), DSSAWFIR, shell2): Bloom fires
 # it straight from the reserve; a real single barrel breaks open, so here it does: one shell by hand (owner to confirm).
 gun('singleshot', floor='SBSS', cls='RSQBM_SingleShotgun', parent='SingleShotgun', spr='QMS1', tag='Single Barrel Shotgun', slot=3, order=85, flags=CALEB,
@@ -153,14 +161,15 @@ gun('ssg', floor='SGN2', cls='RSQBM_SuperShotgun', parent='SuperShotgun_', spr='
     kick=0.045, buzz=(0.85, 8, True), dual='Super Shotgun', also=['DualSuperShotgun_'])
 gun('chaingun', floor='MGUN', cls='RSQBM_Chaingun', parent='Chaingun_', spr='QMCG', tag='Chaingun', slot=4, order=700, flags=DOOMDUDE,
     msg='$GOTCHAINGUN', obit='$OB_MPCHAINGUN', puff='BulletPuff',
-    reserve='Clip', loaded=None, cap=100, kind='mag', hold='E', held='mag', bolt_travel=1.0, lock_back=False,
+    reserve='Clip', loaded=None, cap=100, kind='mag', hold='E', held='mag', bolt_travel=1.0, lock_back=False, extra=('barrels', 'X_SPIN'),
     bullets=('weapons/chngun', 5.6, 0, 1, 5), tics=1, auto=True, casing=None, case_flat='TommyGunCasing',
     snd=MAG, kick=0.01, buzz=(0.4, 2, True), dual='Chaingun', also=['DoubleChaingun_'])
 gun('rocket', floor='LAUN', cls='RSQBM_RocketLauncher', parent='RocketLauncher_', spr='QMRL', tag='Rocket Launcher', slot=5, order=2500, flags=DOOMDUDE,
     msg='$GOTLAUNCHER', obit='',
-    reserve='RocketAmmo', loaded=None, cap=0, kind='direct',
+    # its seven-rocket drum swings out; rockets in one at a time by hand, the drum flicked shut
+    reserve='RocketAmmo', loaded=None, cap=7, kind='cylinder', per_load=1, hold='T', held='rocket', extra=('rockets', 'X_LOADED'), break_case=None,
     missile=('weapons/rocklf', 'Rocket'), tics=20, auto=False,
-    snd=dict(draw='rsqbm/draw'), kick=0.06, buzz=(0.9, 10, True), dual='Rocket Launcher', also=['DoubleRocketLauncher_'])
+    snd=dict(open='rsqbm/drumopen', close='rsqbm/drumclose', load='rsqbm/rocketin', eject='rsqbm/drumopen', draw='rsqbm/draw'), kick=0.06, buzz=(0.9, 10, True), dual='Rocket Launcher', also=['DoubleRocketLauncher_'])
 gun('plasma', floor='PLAS', cls='RSQBM_PlasmaRifle', parent='PlasmaRifle_', spr='QMPR', tag='Plasma Rifle', slot=6, order=100, flags=DOOMDUDE,
     msg='$GOTPLASMA', obit='',
     reserve='Cell', loaded=None, cap=50, kind='mag', hold='E', held='mag', bolt_travel=1.0, lock_back=False,
@@ -169,31 +178,35 @@ gun('plasma', floor='PLAS', cls='RSQBM_PlasmaRifle', parent='PlasmaRifle_', spr=
     kick=0.012, buzz=(0.35, 2, False), dual='Plasma Rifle', also=['DoublePlasmaRifle_'])
 gun('bfg', floor='BFUG', cls='RSQBM_BFG9000', parent='BFG9000_', spr='QMBF', tag='BFG 9000', slot=7, order=2800, flags=DOOMDUDE,
     msg='$GOTBFG9000', obit='',
-    reserve='Cell', loaded=None, cap=0, kind='direct',
+    # a 200-cell block under the barrel (five shots), swapped by hand
+    reserve='Cell', loaded=None, cap=200, kind='mag', action='A_NONE', hold='G', held='mag',
     missile=('', 'BFGBall'), tics=40, auto=False, more=dict(rPreTics=30, sPre='"weapons/bfgf"', rPerShot=40),
-    snd=dict(draw='rsqbm/draw'), kick=0.08, buzz=(1.0, 16, True), dual='BFG 9000', also=['DualBFG9000_'])
+    snd=dict(magout='rsqbm/celout', magin='rsqbm/celin', draw='rsqbm/draw'), kick=0.08, buzz=(1.0, 16, True), dual='BFG 9000', also=['DualBFG9000_'])
 # ---- Bloom's own (Actors/Bloom_Weapons.txt, BlooMW: the DoomDude's)
 # The FlameThrower_: a FlamethrowFire every tic while held (+-1 across, sideways and up), flamethrower/Fire every 14.
 gun('flamer', floor='PMAW', cls='RSQBM_FlameThrower', parent='FlameThrower_', spr='QMFT', tag='UAC FlameThrower', slot=6, order=650, flags=DOOMDUDE,
     msg='$FTHRPICK', obit='OB_FTHRW',
-    reserve='FlameGas', loaded=None, cap=0, kind='direct',
+    # a 200-load fuel tank under it, swapped by hand
+    reserve='FlameGas', loaded=None, cap=200, kind='mag', action='A_NONE', hold='K', held='mag',
     missile=('flamethrower/Fire', 'FlamethrowFire'), tics=1, auto=True,
     more=dict(rMisAngRnd='1.0', rMisOfsRnd='1.0', rMisHgtRnd='1.0', rSoundEvery='14'),
-    snd=dict(draw='rsqbm/draw'), kick=0.0, buzz=(0.25, 2, False), dual='FlameThrower')
+    snd=dict(magout='rsqbm/magout', magin='rsqbm/magin', draw='rsqbm/draw'), kick=0.0, buzz=(0.25, 2, False), dual='FlameThrower')
 # The Frostgun_: a FrostPlasma every 4 tics while held, frostgun/Fire each.
 gun('frostgun', floor='FROS', cls='RSQBM_FrostGun', parent='Frostgun_', spr='QMFR', tag='UAC FrostGun', slot=6, order=660, flags=DOOMDUDE,
     msg='$FROSPICK', obit='OB_FROST',
-    reserve='FrostAmmo', loaded=None, cap=0, kind='direct',
+    # a 100-load pack of coolant cells, swapped by hand
+    reserve='FrostAmmo', loaded=None, cap=100, kind='mag', action='A_NONE', hold='G', held='mag',
     missile=('frostgun/Fire', 'FrostPlasma'), tics=4, auto=True,
-    snd=dict(draw='rsqbm/draw'), kick=0.015, buzz=(0.35, 3, False), dual='FrostGun')
+    snd=dict(magout='rsqbm/celout', magin='rsqbm/celin', draw='rsqbm/draw'), kick=0.015, buzz=(0.35, 3, False), dual='FrostGun')
 # The TeslaCannon_: bursts of five TeslaProjectile, one every 4 tics, 26 tics before the next burst; second trigger: a 20-tic
 # charge (TESLWI), then a TeslaProjectile every tic while held.
 gun('teslacannon', floor='TEDW', cls='RSQBM_TeslaCannon', parent='TeslaCannon_', spr='QMTC', tag='UAC Tesla Cannon', slot=7, order=670, flags=DOOMDUDE,
     msg='$TESLPICK', obit='OB_TESDM',
-    reserve='TeslaCharge', loaded=None, cap=0, kind='direct',
+    # a 100-charge battery in the stock, swapped by hand
+    reserve='TeslaCharge', loaded=None, cap=100, kind='mag', action='A_NONE', hold='G', held='mag',
     missile=('', 'TeslaProjectile'), tics=4, auto=True, more=dict(rBurst='5', rBurstRest='26'),
     alt=('ALT_MISSILE', dict(rAltProjectile="'TeslaProjectile'", rAltCost=1, rAltTics=1, rAltInTics=20, sAltIn='"TESLWI"')),
-    snd=dict(draw='rsqbm/draw'), kick=0.015, buzz=(0.45, 3, False), dual='Tesla Cannon')
+    snd=dict(magout='rsqbm/celout', magin='rsqbm/celin', draw='rsqbm/draw'), kick=0.015, buzz=(0.45, 3, False), dual='Tesla Cannon')
 ORDER = ['pitchfork', 'sawedoff', 'singleshot', 'tommygun', 'flaregun', 'colt', 'spraycan', 'napalm', 'tesla', 'lifeleech', 'pistol', 'shotgun', 'ssg', 'chaingun', 'flamer', 'frostgun', 'rocket', 'plasma', 'teslacannon', 'bfg']
 
 # Bloom's other weapons in the slots this set lays out (KEYCONF setslot replaces a slot's whole list)
@@ -222,6 +235,9 @@ SOUNDS = {
  'rsqbm/magfloor': 'pistol/magdrop/DeagleMagToss.wav',
  'rsqbm/kick': 'melee/unsorted/SWING1.ogg',
  'rsqbm/kickhit': 'melee/unsorted/PUNCH.ogg',
+ 'rsqbm/drumopen': 'launcher/unsorted/RL_MagPop.ogg',		# the Rocket Launcher's drum swung out
+ 'rsqbm/drumclose': 'launcher/unsorted/RLCYCLE.ogg',		# and shut
+ 'rsqbm/rocketin': 'launcher/unsorted/RL_MagPlace.ogg',		# a rocket into a chamber
 }
 
 def _cube_grip():
@@ -244,6 +260,8 @@ def cube_mesh():
         i = info[key]; t = i['parts']; L = spec['length_cm']
         c = dict(src=M + 'cube/%s.md3' % key, length_cm=L)
         c['grip'] = (i['grip_frac'][0] * L, 0, i['grip_frac'][1] * L)
-        c['parts'] = {n: [t[n]] for n in {'sawedoff': ('barrels', 'shell'), 'tommygun': ('mag', 'bolt'), 'colt': ('mag', 'bolt'), 'pistol': ('mag', 'bolt'), 'ssg': ('barrels', 'shell', 'shells'), 'shotgun': ('pump', 'shell'), 'singleshot': ('barrels', 'shell'), 'chaingun': ('mag', 'bolt'), 'plasma': ('mag', 'bolt')}.get(key, ())}
+        c['parts'] = {n: [t[n]] for n in {'sawedoff': ('barrels', 'shell'), 'tommygun': ('mag', 'bolt'), 'colt': ('mag', 'bolt'), 'pistol': ('mag', 'bolt'), 'ssg': ('barrels', 'shell', 'shells'), 'shotgun': ('pump', 'shell'), 'singleshot': ('barrels', 'shell'), 'chaingun': ('mag', 'bolt', 'barrels'), 'plasma': ('mag', 'bolt'), 'rocket': ('cylinder', 'rockets', 'rocket'),
+            'flaregun': ('barrels', 'flare'), 'napalm': ('mag',), 'tesla': ('mag',), 'bfg': ('mag',), 'flamer': ('mag',),
+            'frostgun': ('mag',), 'teslacannon': ('mag',)}.get(key, ())}
         out[key] = c
     return out

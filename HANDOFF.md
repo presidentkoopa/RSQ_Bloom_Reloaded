@@ -1,5 +1,14 @@
 # HANDOFF (2026-12-16)
 
+2026-12-17, the owner's charter (moving parts and a real hand reload on every gun, the parent's sounds and damage):
+Chaingun barrels spin (X_SPIN on the barrels, rSpinPivot measured); Rocket Launcher: its 7-rocket drum swings out, rockets
+one at a time (kind cylinder; cube: the ribbed drum box and CubeKit rockets); Flare Gun breaks open for one flare (the barrel
+cut from the mesh, the flare = the SSG's shell at 12-gauge size, tools/make_flare_shell.py; the starburst: the loaded flare
+and 7 from the reserve, gun.zs AltHas/AltSpend); Napalm Launcher, Tesla Rifle, BFG, Flamethrower, Frost Gun, UAC Tesla Cannon:
+a tank, battery or cell block swapped by hand (kind mag, action A_NONE: nothing to rack; caps 50/100/200/200/100/100; alt
+costs paid from it). build.py: a magazine on top goes in downward; a tank wider than tall seats straight. Pitchfork, Spray
+Can and Life Leech have no reload (melee, a spray can, a staff). Built and audited; not yet loaded in the engine.
+
 0.1: thirteen guns built from tools/lib/guns.py on RSQ Blood Reloaded's code (prefix RSQBM). Two rig runs on doom2 +
 BloomFINALVERSION.pk3 + RSQ Grenade, god mode, one per player class (+playerclass Caleb / Marine: DoomDude's display
 name is Marine). Bloom's screen shaders do not compile on the rig's software GL, so rig runs load /tmp/bloom_rigshaders.pk3

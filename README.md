@@ -53,14 +53,14 @@ Numbers and behaviour from Bloom's own code (`tools/lib/guns.py` reads them into
 | Slot | Weapon | Fire | Second trigger | Holds | Reload by hand |
 |---|---|---|---|---|---|
 | 1 | **Pitchfork** | Blood's own stab where the fork points; hold to stab again | - | - | - |
-| 2 | **Flare Gun** | a flare | **the big flare** | your flares | no reload, as in Bloom |
+| 2 | **Flare Gun** | a flare | **the big flare**, the loaded flare and 7 more | 1 | breaks open, one flare, flick it shut |
 | 2 | **Colt** | one shot a pull | - | 7 + 1 | the magazine, then rack the slide if it ran dry (it locks back) |
 | 3 | **Sawed-Off** | one barrel | **both barrels** | 2 | breaks open, a shell into each barrel, flick it shut |
 | 3 | **Single Barrel Shotgun** | one shell | - | 1 | breaks open, one shell, flick it shut |
 | 4 | **Tommy Gun** | automatic, open bolt (a real Thompson's) | **the sweeping spray** | 50 | the drum, then cock the bolt if it ran dry |
-| 5 | **Napalm Launcher** | napalm | **the napalm bomb**, 12 cans | your gasoline | no reload, as in Bloom |
+| 5 | **Napalm Launcher** | napalm | **the napalm bomb**, 12 from the canister | 50 | the fuel canister under it |
 | 7 | **Spray Can** | the spray, while held | - | your cans | - |
-| 8 | **Tesla Rifle** | tesla bolts | **the charged ball**, 35 charges | your charges | no reload, as in Bloom |
+| 8 | **Tesla Rifle** | tesla bolts | **the charged ball**, 35 from the battery | 100 | the coil housing on top lifts out: the battery |
 | 9 | **Life Leech** | winds up, then streams | - | - | - |
 
 **The Marine**
@@ -70,13 +70,13 @@ Numbers and behaviour from Bloom's own code (`tools/lib/guns.py` reads them into
 | 2 | **Pistol** | one shot a pull | - | 15 + 1 | the magazine, then rack the slide if it ran dry (it locks back) |
 | 3 | **Shotgun** | 7 pellets, pump after each shot | - | 8 | shells one at a time into the side port with the pump back, then pump it home |
 | 3 | **Super Shotgun** | one barrel | **both barrels** | 2 | breaks open, a shell into each barrel, flick it shut |
-| 4 | **Chaingun** | automatic, a shot every tic as in Bloom | - | 100 | the ammo box, then the handle if it ran dry |
-| 5 | **Rocket Launcher** | rockets | - | your rockets | no reload, as in Doom |
+| 4 | **Chaingun** | automatic, a shot every tic as in Bloom; the barrels spin | - | 100 | the ammo box, then the handle if it ran dry |
+| 5 | **Rocket Launcher** | rockets | - | 7 | the drum swings out, rockets in one at a time, flick it shut |
 | 6 | **Plasma Rifle** | plasma | - | 50 | the cell, then the handle if it ran dry |
-| 6 | **UAC Flamethrower** | a stream of fire | - | your fuel | - |
-| 6 | **UAC Frost Gun** | frost plasma | - | your cells | - |
-| 7 | **UAC Tesla Cannon** | bursts of five | **a charged stream** | your cells | - |
-| 7 | **BFG 9000** | the BFG, after its wind-up | - | your cells | no reload, as in Doom |
+| 6 | **UAC Flamethrower** | a stream of fire | - | 200 | the fuel tank under it |
+| 6 | **UAC Frost Gun** | frost plasma | - | 100 | the coolant cells |
+| 7 | **UAC Tesla Cannon** | bursts of five | **a charged stream** | 100 | the battery in the stock |
+| 7 | **BFG 9000** | the BFG, after its wind-up | - | 200, five shots | the cell block under the barrel |
 
 <p align="right"><a href="#install">top &uarr;</a></p>
 
@@ -205,7 +205,7 @@ Options > Bloom VR Weapons. Every row has its tooltip in the menu.
 
 <a name="progress"></a><img src="docs/img/h2_progress.gif" alt="Progress">
 
-**About 70% of the pack's plan, 2026-12-17.**
+**About 80% of the pack's plan, 2026-12-17.**
 
 | | |
 |---|---|
