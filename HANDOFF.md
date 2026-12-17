@@ -12,3 +12,6 @@ Known: the chaingun fires every 2nd tic (a shot takes 2 tics in gun.zs); Bloom's
 Choices the owner may change: magazine sizes (tommy 50, Colt 7, pistol 15, chaingun 100, plasma 50); Super Shotgun
 primary is one barrel, alt both (Bloom's fires both every pull); shotgun, rocket launcher and BFG never reload.
 Next: the rest of Bloom's weapons (see README), Bloom's hybrids need meshes; full hand-reload test.
+
+Reload by hand (2026-12-16): the rig robot (RSQ_UBQSeries tools/wskit/rig/run_robot.py) reloads every
+hand-reload gun from empty to full with the off hand, right- and left-handed, then fires. See that README for counts.
