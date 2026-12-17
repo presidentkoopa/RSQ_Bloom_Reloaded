@@ -157,6 +157,8 @@ class RSQBM_Gun : Weapon abstract
 	// magazine, so each gun reloads by BD22 VR's gesture: point it at the ground and pull its trigger.
 	const OFF_LAYERS = 30;
 	bool Mine(PlayerInfo plr) { return (bOffhandWeapon ? plr.OffhandWeapon : plr.ReadyWeapon) == self; }
+	// QuestZDoom's three reload buttons, any of them (as WoS's RSQ_Flick reads them)
+	const RELOAD_BTNS = BT_RELOAD | BT_MAINHANDRELOAD | BT_OFFHANDRELOAD;
 	static bool TwoGuns(PlayerInfo plr) { return RSQBM_Gun(plr.OffhandWeapon) != null; }
 	RSQBM_Pose gp, op;
 	bool lefty;
@@ -473,7 +475,7 @@ class RSQBM_Gun : Weapon abstract
 
 		// THE RELOAD BUTTON, read here and not in a weapon state, so no press is dropped while the gun winds down from a shot.
 		// (The off hand's gun: handler.zs Buttons.)
-		if (!bOffhandWeapon && (b & BT_RELOAD) && !(plr.oldbuttons & BT_RELOAD)) ReloadButton(pm);
+		if (!bOffhandWeapon && (b & RELOAD_BTNS) && !(plr.oldbuttons & RELOAD_BTNS)) ReloadButton(pm);
 		Gesture(pm, plr);
 
 		switch (held)
