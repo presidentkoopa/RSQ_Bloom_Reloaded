@@ -6,6 +6,15 @@ RSQ UBQ series. It loads on top of Bloom and needs it underneath.
 Load order: `doom2.wad` as the IWAD, `BloomFINALVERSION.pk3`, then `pk3/RSQ_Bloom_Reloaded_0.1.pk3`, then any RSQ
 series mods.
 
+## Gun Look
+
+Gun Look, at the top of the options menu, switches every gun between cubes and its own model; Cube is the default (owner).
+The cube guns are made from Bloom's own pickup voxels (every gun has one, Caleb's and the Marine's), each voxel split 64
+ways with its edges rounded and every colour kept. Both looks are in the one pk3 and each reloads against its own
+measurements; a gun changes look when the off hand is empty and it is not firing. `tools/cube_guns.py` makes the meshes
+(`meshes/cube/`), reading the voxels from Bloom's pk3 (`BLOOM_PK3`); `python3 tools/build.py` builds the cube tree too and
+merges it in (`tools/lib/lookmerge.py`, sprite names RX + the gun's two letters).
+
 ## The guns (0.1)
 
 Bloom has two players. Each VR gun stays locked to its player, as Bloom's own guns are.

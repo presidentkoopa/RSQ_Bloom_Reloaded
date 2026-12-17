@@ -150,3 +150,17 @@ SOUNDS = {
  'rsqbm/kick': 'melee/unsorted/SWING1.ogg',
  'rsqbm/kickhit': 'melee/unsorted/PUNCH.ogg',
 }
+
+def cube_mesh():
+    """THE CUBE LOOK's meshes (tools/cube_guns.py): same gun, same length, its own parts and grip."""
+    import json
+    info = json.load(open(M + 'cube/cube_parts.json'))
+    out = {}
+    for key, spec in MESH.items():
+        if key not in info: continue
+        i = info[key]; t = i['parts']; L = spec['length_cm']
+        c = dict(src=M + 'cube/%s.md3' % key, length_cm=L)
+        c['grip'] = (i['grip_frac'][0] * L, 0, i['grip_frac'][1] * L)
+        c['parts'] = {n: [t[n]] for n in {'sawedoff': ('barrels', 'shell'), 'tommygun': ('mag', 'bolt'), 'colt': ('mag', 'bolt'), 'pistol': ('mag', 'bolt'), 'ssg': ('barrels', 'shell', 'shells'), 'chaingun': ('mag', 'bolt'), 'plasma': ('mag', 'bolt')}.get(key, ())}
+        out[key] = c
+    return out

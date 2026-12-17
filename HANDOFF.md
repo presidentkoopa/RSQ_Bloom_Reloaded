@@ -22,3 +22,15 @@ each); the Flick Down gesture reloads only the gun that flicked (off-hand AK 0 -
 
 Chaingun rate (2026-12-16, rig bm_chaingun_rate): a gun whose fire time is 1 tic skips the wait frame, so the chaingun fires
 every tic as Bloom's does: 70 shots in 70 tics held, loaded 95 -> 25.
+
+Gun Look (2026-12-16, owner: cube models as a menu option, Cube by default, maximum detail): tools/cube_guns.py makes all
+13 guns of cubes from Bloom's own voxels (Voxels/*.kvx and Voxels/Vanilla/*.kvx in BloomFINALVERSION.pk3), 64 per voxel with
+rounded edges, every colour kept; the Super Shotgun gets forged shells. Faces: Tommy Gun 24910, BFG 17935, Chaingun 17303,
+Rocket Launcher 13818, Incinerator 11616, Plasma Rifle 10476, Tesla 6908, Super Shotgun 6791, Sawed Off 6617, Shotgun 6073,
+Flare Gun 5033, Pistol 4836, Colt 3129 (Bloom's Colt voxel is 4 thick: blockiest of the set). Rig robot, both hands, both
+looks, Caleb and Marine: Sawed Off 2, Tommy Gun 50, Colt 7, Pistol 15, Super Shotgun 2, Chaingun 100, Plasma Rifle 50 by
+hand, all pass (robot_bm_{c,m}_{cube,orig}).
+
+Next (owner's plan, 2026-12-16): FX Lab: Guns' looks on the cube guns. They are MD3 already; FX Lab keys its looks on skin
+textures, so each cube skin (a palette, one 4 x 4 cell a colour) needs GLDEFS entries and masks laid out by colour cell
+(which colours are metal, wood, glow), which can be generated, not painted.
