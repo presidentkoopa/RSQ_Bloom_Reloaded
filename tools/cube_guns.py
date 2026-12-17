@@ -29,7 +29,8 @@ GUNS = {
  'sawedoff': dict(vox='Voxels/SOSPA.kvx', parts={'barrels': (0, 99, 26, 99, 0, 99)}, grip=(8, 8), shell=True),
  'tommygun': dict(vox='Voxels/TOMPA.kvx', parts={'mag': (0, 99, 69, 79, 7, 99), 'bolt': (10, 17, 38, 46, 0, 1)}, grip=(55, 15)),
  'flaregun': dict(vox='Voxels/FGRNA.kvx', parts={}, grip=(6, 12)),
- 'colt':     dict(vox='Voxels/COLTA.kvx', parts={'mag': (0, 99, 5, 12, 11, 99), 'bolt': (0, 99, 8, 99, 0, 6)}, grip=(8, 14)),
+ # Bloom's Colt voxel is 4 thick (owner: not good enough): the cube Colt is our own Colt model (WoS's 1911) sampled into cubes
+ 'colt':     dict(obj='colt', objparts={'body': 'body.obj', 'bolt': 'bolt.obj', 'mag': 'mag.obj'}, grip=(0, 0)),
  'napalm':   dict(vox='Voxels/NLAGA.kvx', parts={}, grip=(8, 12)),
  'tesla':    dict(vox='Voxels/TSPIA.kvx', parts={}, grip=(14, 14)),
  'pistol':   dict(vox='Voxels/Vanilla/PISTA.kvx', parts={'mag': (0, 99, 2, 9, 8, 99), 'bolt': (0, 99, 5, 99, 0, 4)}, grip=(5, 9)),
@@ -118,6 +119,61 @@ def voxel_model(key, g):
     return m
 
 
+MESH_Q = 0.0025		# a cube made from a model: 2.5 mm a quarter cube (1 cm a main cube)
+
+
+def read_obj(path):
+    V, T, tris = [], [], []
+    for ln in open(path):
+        w = ln.split()
+        if not w: continue
+        if w[0] == 'v':		# mesh.py writes OBJs y-up (x, z, -y): back to the gun frame (x forward, y left, z up)
+            ox, oy, oz = (float(x) for x in w[1:4]); V.append((ox, -oz, oy))
+        elif w[0] == 'vt': T.append(tuple(float(x) for x in w[1:3]))
+        elif w[0] == 'f':
+            idx = [tuple(int(a) - 1 if a else -1 for a in (c.split('/') + ['', ''])[:2]) for c in w[1:]]
+            for i in range(1, len(idx) - 1): tris.append((idx[0], idx[i], idx[i + 1]))
+    return V, T, tris
+
+
+def mesh_model(key, g):
+    """A gun's own model (the built OBJ parts in out/tree, gun frame: metres, x forward, y left, z up, grip at the origin)
+    sampled into quarter cubes of MESH_Q, each the colour of its texture there, the inside filled."""
+    d = os.path.join(REPO, 'out', 'tree', 'models', 'rsqbm', g['obj'])
+    grid = {}
+    for part, f in g['objparts'].items():
+        mtl = [l.split()[1] for l in open(os.path.join(d, f)) if l.startswith('usemtl')][0]
+        tex = Image.open(os.path.join(d, mtl)).convert('RGB'); W, H = tex.size; px = tex.load()
+        V, T, tris = read_obj(os.path.join(d, f))
+        for tri in tris:
+            P = [np.array(V[a]) for a, _ in tri]; U = [np.array(T[b]) if b >= 0 else np.zeros(2) for _, b in tri]
+            e = max(np.linalg.norm(P[1] - P[0]), np.linalg.norm(P[2] - P[0]), np.linalg.norm(P[2] - P[1]))
+            n = max(1, int(math.ceil(e / (MESH_Q * 0.4))))
+            for a in range(n + 1):
+                for b in range(n + 1 - a):
+                    wa, wb = a / n, b / n
+                    p = P[0] + (P[1] - P[0]) * wa + (P[2] - P[0]) * wb
+                    uv = U[0] + (U[1] - U[0]) * wa + (U[2] - U[0]) * wb
+                    c = px[int(uv[0] % 1.0 * W) % W, int((1.0 - uv[1] % 1.0) * H) % H]
+                    cell = tuple(int(math.floor(v / MESH_Q)) for v in p)
+                    grid.setdefault(cell, (c, part))
+    # fill the inside across (y), between the outside cubes of each (x, z) row
+    rows = {}
+    for (x, y, z) in grid: rows.setdefault((x, z), []).append(y)
+    filled = dict(grid)
+    for (x, z), ys in rows.items():
+        ys.sort()
+        for y in range(ys[0], ys[-1] + 1):
+            if (x, y, z) not in filled:
+                near = min(ys, key=lambda v: abs(v - y)); filled[(x, y, z)] = grid[(x, near, z)]
+    m = forge.Model('mesh_' + key)
+    for (x, y, z), (c, part) in filled.items(): m.put_q(x, y, z, tuple(c), cid=1, part=part)
+    joined = forge_sprite.join_blocks(m)
+    m.vox_px = lambda a, b: (0.0, 0.0, 0.0)		# the grip is the model's origin
+    m.notes.append('%s: sampled at %.1f mm, %d cubes, %d blocks joined' % (g['obj'], MESH_Q * 1000, len(filled), joined))
+    return m
+
+
 def enc(n):
     x, y, z = n
     lat = int(round(math.atan2(y, x) * 255 / (2 * math.pi))) & 255 if (abs(x) > 1e-6 or abs(y) > 1e-6) else 0
@@ -154,7 +210,7 @@ def write(key, m):
 def main():
     os.makedirs(OUT, exist_ok=True); info = {}
     for key, g in GUNS.items():
-        m = voxel_model(key, g); t, nf = write(key, m)
+        m = (mesh_model if 'obj' in g else voxel_model)(key, g); t, nf = write(key, m)
         pts = np.array([c for f in m.faces() for c in f[1]]); lo, hi = pts.min(0), pts.max(0)
         gx, gy, gz = m.vox_px(*g['grip'])
         info[key] = dict(parts=t, faces=nf, grip_frac=((gx - lo[0]) / (hi[0] - lo[0]), (gz - lo[2]) / (hi[0] - lo[0])))
