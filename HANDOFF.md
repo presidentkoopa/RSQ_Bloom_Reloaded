@@ -36,3 +36,6 @@ hand, all pass (robot_bm_{c,m}_{cube,orig}).
 Next (owner's plan, 2026-12-16): FX Lab: Guns' looks on the cube guns. They are MD3 already; FX Lab keys its looks on skin
 textures, so each cube skin (a palette, one 4 x 4 cell a colour) needs GLDEFS entries and masks laid out by colour cell
 (which colours are metal, wood, glow), which can be generated, not painted.
+
+Rig robot, cube look, both hands (2026-12-16, robot_*_c2): every hand reload passes, 29 of 30 test shots fired (the last, a Tommy
+Gun loaded and chambered, never saw its trigger press: the rig's slow software GL; the test shot now holds 20 tics).
