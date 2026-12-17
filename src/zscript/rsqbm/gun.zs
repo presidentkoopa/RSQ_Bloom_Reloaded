@@ -1552,7 +1552,10 @@ class RSQBM_Gun : Weapon abstract
 	action state A_RSQBMWait()
 	{
 		// the Golden Souls fire time between shots
-		A_SetTics(max(1, (invoker.direct && invoker.rDirectTics > 0 ? invoker.rDirectTics : invoker.rTics) - 1));
+		// the shot frame is one tic; a gun that fires every tic (Bloom's chaingun: four 1-tic shots and A_Refire) skips the wait
+		int t = (invoker.direct && invoker.rDirectTics > 0 ? invoker.rDirectTics : invoker.rTics) - 1;
+		if (t <= 0) return ResolveState("FireEnd");
+		A_SetTics(t);
 		return null;
 	}
 

@@ -19,3 +19,6 @@ hand-reload gun from empty to full with the off hand, right- and left-handed, th
 Dual-wield reloads (2026-12-16, rig gs_dualreload): the Reload button now answers QuestZDoom's three reload buttons
 (BT_RELOAD, BT_MAINHANDRELOAD, BT_OFFHANDRELOAD) as WoS does. With a gun in each hand one press reloads both (AK47s 0 -> 30
 each); the Flick Down gesture reloads only the gun that flicked (off-hand AK 0 -> 30, main left at 0).
+
+Chaingun rate (2026-12-16, rig bm_chaingun_rate): a gun whose fire time is 1 tic skips the wait frame, so the chaingun fires
+every tic as Bloom's does: 70 shots in 70 tics held, loaded 95 -> 25.
