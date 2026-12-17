@@ -65,8 +65,8 @@ BRK = dict(open='rsqbm/breakopen', close='rsqbm/breakclose', load='rsqbm/shellin
 # stabs where the fork points (owner, 2026-12-17: the parent's damage and sounds, the rest ours). The model is ours.
 gun('pitchfork', cls='RSQBM_Pitchfork', parent='Pitchfork', spr='QMPF', tag='Pitchfork', slot=1, order=2400, flags=CALEB, base='RSQBM_ForkBase',
     msg='', obit='%o was poked by %k', puff='PitchforkPuff',
-    reserve='None', loaded=None, cap=0, kind='direct', tics=12, auto=False,
-    more={'rTics': '12', 'rPuff': "'PitchforkPuff'", 'rPreTics': '2', 'rMeleeShots': '4', 'rMeleePunch': 'true', 'rMeleeAng[0]': '-4', 'rMeleeAng[1]': '4', 'rMeleeAng[2]': '10', 'rMeleeAng[3]': '12',
+    reserve='None', loaded=None, cap=0, kind='direct', tics=12, auto=True,
+    more={'rTics': '12', 'rAuto': 'true', 'rPreRefire': 'true', 'rPuff': "'PitchforkPuff'", 'rPreTics': '2', 'rMeleeShots': '4', 'rMeleePunch': 'true', 'rMeleeAng[0]': '-4', 'rMeleeAng[1]': '4', 'rMeleeAng[2]': '10', 'rMeleeAng[3]': '12',
           'rMeleeN[0]': '-1', 'rMeleeN[1]': '-1', 'rMeleeN[2]': '-1', 'rMeleeN[3]': '4', 'rMeleeDmg[0]': '8', 'rMeleeDmg[1]': '8', 'rMeleeDmg[2]': '5', 'rMeleeDmg[3]': '4',
           'rMeleeFlags[0]': 'FBF_EXPLICITANGLE | FBF_NORANDOM', 'rMeleeFlags[1]': 'FBF_EXPLICITANGLE | FBF_NORANDOM', 'rMeleeFlags[2]': 'FBF_EXPLICITANGLE | FBF_NORANDOM', 'rMeleeFlags[3]': '0',
           'rMeleeRange[0]': '60', 'rMeleeRange[1]': '60', 'rMeleeRange[2]': '60', 'rMeleeRange[3]': '64'},
@@ -128,7 +128,7 @@ gun('lifeleech', floor='LLSP', cls='RSQBM_LifeLeech', parent='LifeLeech', spr='Q
     msg='$LECHPICK', obit='$OB_LECH',
     reserve='EssencePower', loaded=None, cap=0, kind='direct',
     missile=('', 'LifeLeechShot'), tics=5, auto=True,
-    more=dict(rMisAngRnd='8.0', rMisPitRnd='4.0', rPreTics='10', sPre='"LLFire"'),
+    more=dict(rMisAngRnd='8.0', rMisPitRnd='4.0', rPreTics='10', sPre='"LLFire"', rPreRefire='true', rPreOnce='true'),
     snd=dict(draw='rsqbm/draw'), kick=0.01, buzz=(0.4, 4, False), dual='Life Leech', dual_default=False)
 # ---- DoomDude (Bloom's Actors/Doom_Weapons.txt): Doom's attacks at Bloom's speeds
 gun('pistol', floor='PIST', cls='RSQBM_Pistol', parent='Pistol_', spr='QMPI', tag='Pistol', slot=2, order=1900, flags=DOOMDUDE,

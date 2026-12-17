@@ -49,3 +49,14 @@ Pump Shotgun (2026-12-17, owner list): the Marine's Shotgun is a pump gun: 8 she
 measured on our mesh (owner: no RS VR Weapons cards): original 11.6 cm travel, cube 12 cm. Pump sounds: RS CombatFX STGNPUMP
 split at its quiet point; shell: SHTLOAD1. Robot (robot_bm_pump, robot_bm_pump_o): opens, loads to 8, pushes home, chambers,
 fires, both hands, both looks.
+
+Agent C pass (2026-12-17). Owner rule: parent's sounds and damage exact, the rest ours; choices noted here.
+- Tommy Gun: open bolt (as Blood). Shared gun code hooks as Blood's HANDOFF lists (identical code).
+- New: Single Barrel Shotgun (Bloom fires it from the reserve; choice: a real single barrel breaks open, so one shell by hand),
+  Spray Can (no burn: Bloom's BurnTarget only resets its count), Life Leech (cost: ZBloody Hell's script 603; Bloom ships its
+  LifeLeechCheck compiled only, so this is the script it came from - check in play), Pitchfork (Blood's stab, our model),
+  FlameThrower (FlamethrowFire every tic, sound every 14), FrostGun (FrostPlasma every 4 tics), Tesla Cannon (bursts of five,
+  4 tics apart, 26 tics between bursts; alt: 20-tic TESLWI charge then a TeslaProjectile every tic).
+- Choices: the FlameThrower's model is only the wand of its pickup voxel (tank left out); Life Leech wand-style; dual off for
+  Life Leech and Pitchfork. Models: Bloom's voxels (SBSSA, SPRYA, LLSPA, PMAWA, FROSA, TEDWA) in both looks, the Pitchfork ours.
+- SLOT_KEEP now only the dynamite family and HandGrenades (left for a later pass, with the Voodoo Doll, Chainsaw_ and Fist_).
