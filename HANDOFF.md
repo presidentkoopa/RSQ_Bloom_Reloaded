@@ -1,5 +1,18 @@
 # HANDOFF (2026-12-16)
 
+## UNDONE (next session, 2026-12-17 05:00; owner's order: GNRC, WoS, then the rest)
+- Today's code is built and audited but NOT loaded in the engine: gun.zs AltHas/AltSpend (alt costs from the loaded
+  rounds; a gun holding fewer than the cost pays the rest from the reserve), Chaingun barrel spin, Rocket Launcher drum
+  (cylinder, 7, one at a time), Flare Gun break action, and the hand-swapped tank / battery / cells of the Napalm Launcher,
+  Tesla Rifle, BFG, Flamethrower, Frost Gun and UAC Tesla Cannon (kind mag, action A_NONE). Load check, then
+  `python3 tools/build.py --pk3`, deliver.
+- Engine launches need the owner's word each time (owner 2026-12-17: "code fixes only"; auto mode blocked a launch). Ask
+  for one batched load check, then build the pk3 and deliver to C:\Users\Command\Desktop\WEAPONTEST.
+- The rig robot does not know the new reloads yet: a magazine going in downward (rail (0, 0, -1)), a tank with nothing to
+  rack (A_NONE), the drum loading one rocket at a time. Teach it (rsq_ubqseries tools/wskit/rig) before a rig suite.
+- Bug, open: Caleb's Pitchfork test took 19 health with god mode on. Not found.
+- No reload by design (owner): Pitchfork (melee), Spray Can, Life Leech.
+
 2026-12-17, the owner's charter (moving parts and a real hand reload on every gun, the parent's sounds and damage):
 Chaingun barrels spin (X_SPIN on the barrels, rSpinPivot measured); Rocket Launcher: its 7-rocket drum swings out, rockets
 one at a time (kind cylinder; cube: the ribbed drum box and CubeKit rockets); Flare Gun breaks open for one flare (the barrel
