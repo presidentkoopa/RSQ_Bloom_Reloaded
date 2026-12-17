@@ -10,7 +10,7 @@ series mods.
 
 Gun Look, at the top of the options menu, switches every gun between cubes and its own model; Cube is the default (owner).
 The cube guns are made from Bloom's own pickup voxels (every gun has one, Caleb's and the Marine's; the Colt's is too thin,
-so its cube gun is our own Colt model sampled into cubes), each voxel split 64
+so its cube gun is our own Colt model sampled into cubes), each voxel split 512
 ways with its edges rounded and every colour kept. Both looks are in the one pk3 and each reloads against its own
 measurements; a gun changes look when the off hand is empty and it is not firing. `tools/cube_guns.py` makes the meshes
 (`meshes/cube/`), reading the voxels from Bloom's pk3 (`BLOOM_PK3`); `python3 tools/build.py` builds the cube tree too and

@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""cube_guns.py: the Bloom guns as cube models for the cube look (Gun Look in the options menu), made from Bloom's own
+"""cube_guns.py: the Bloom guns as cube models (owner: Bloom's guns are Doom's and Blood's, not real-world: its own art).
+The Colt alone (obj=True; its voxel is 4 thick) is our Colt model sampled into 2 mm cubes in the colours of Bloom's Colt voxel
+(tools/lib/meshcube.py); the rest are for the cube look (Gun Look in the options menu), made from Bloom's own
 pickup voxels (Bloom ships a KVX for every gun, Caleb's and the Marine's) in Voxel CubeKit's way: one voxel is one quarter cube, the
 hollow inside is filled from the nearest outside voxel, the colours are cut to COLOURS, and every full one-colour block
 of 4 x 4 x 4 is joined into one whole cube. Each voxel is first split PASSES times over with its edges rounded, for detail. The voxels have a real far side, which a sprite never gives.
@@ -17,11 +19,12 @@ CK = os.environ.get('CUBEKIT', os.path.join(os.path.dirname(REPO), 'blender-cube
 HUB = os.environ.get('RSQ_UBQ', os.path.join(os.path.dirname(REPO), 'rsq_ubqseries'))
 sys.path[:0] = [CK, os.path.join(HUB, 'FlashFlare', 'tools'), '/home/claude/presidentkoopa/rsq_brutaldoom_reloaded/tools/rsm_nades']
 import forge, forge_sprite, md3io, kvx
+sys.path.insert(0, os.path.join(HERE, 'lib')); import meshcube
 forge.NOISE = 0.0
 BLOOD = os.environ.get('BLOOM_PK3', '/mnt/user-data/uploads/BloomBloodyHell/BloomFINALVERSION.pk3')
 OUT = os.path.join(REPO, 'meshes', 'cube')
 COLOURS = None		# every colour Blood's voxels use: maximum detail (owner, 2026-12-16)
-PASSES = 2			# each pass splits every voxel in 8 with its outside edges rounded (a 3D Scale2x): 2 passes = 64 per voxel
+PASSES = 3			# each pass splits every voxel in 8 with its outside edges rounded (a 3D Scale2x): 3 passes = 512 per voxel
 UP = 2 ** PASSES
 
 # vox: the file in Blood's pk3. parts: name -> (x0, x1, y0, y1, z0, z1) inclusive, voxel coordinates. grip: (y, z) voxel.
@@ -29,8 +32,7 @@ GUNS = {
  'sawedoff': dict(vox='Voxels/SOSPA.kvx', parts={'barrels': (0, 99, 26, 99, 0, 99)}, grip=(8, 8), shell=True),
  'tommygun': dict(vox='Voxels/TOMPA.kvx', parts={'mag': (0, 99, 69, 79, 7, 99), 'bolt': (10, 17, 38, 46, 0, 1)}, grip=(55, 15)),
  'flaregun': dict(vox='Voxels/FGRNA.kvx', parts={}, grip=(6, 12)),
- # Bloom's Colt voxel is 4 thick (owner: not good enough): the cube Colt is our own Colt model (WoS's 1911) sampled into cubes
- 'colt':     dict(obj='colt', objparts={'body': 'body.obj', 'bolt': 'bolt.obj', 'mag': 'mag.obj'}, grip=(0, 0)),
+ 'colt':     dict(obj=True, vox='Voxels/COLTA.kvx', parts={}, grip=(0, 0)),
  'napalm':   dict(vox='Voxels/NLAGA.kvx', parts={}, grip=(8, 12)),
  'tesla':    dict(vox='Voxels/TSPIA.kvx', parts={}, grip=(14, 14)),
  'pistol':   dict(vox='Voxels/Vanilla/PISTA.kvx', parts={'mag': (0, 99, 2, 9, 8, 99), 'bolt': (0, 99, 5, 99, 0, 4)}, grip=(5, 9)),
@@ -56,6 +58,19 @@ def part_of(g, x, y, z):
     for name, (x0, x1, y0, y1, z0, z1) in g['parts'].items():
         if x0 <= x <= x1 and y0 <= y <= y1 and z0 <= z <= z1: return name
     return 'body'
+
+
+def voxel_side(key, k):
+    """A voxel's side view as a sprite (muzzle right, up up): the colours a model of the same gun is painted with."""
+    xs, ys, zs = k.size; alongx = xs > ys
+    L = xs if alongx else ys
+    im = Image.new('RGBA', (L, zs), (0, 0, 0, 0)); near = {}
+    for (x, y, z), c in k.vox.items():
+        l, t = (x, y) if alongx else (y, x)
+        if (l, z) not in near or t < near[(l, z)][0]: near[(l, z)] = (t, c)
+    for (l, z), (t, c) in near.items(): im.putpixel((l, z), tuple(min(255, v * 4) for v in k.pal[c]) + (255,))
+    path = '/tmp/cube_%s_side.png' % key; im.save(path)
+    return path
 
 
 def voxel_model(key, g):
@@ -119,61 +134,6 @@ def voxel_model(key, g):
     return m
 
 
-MESH_Q = 0.0025		# a cube made from a model: 2.5 mm a quarter cube (1 cm a main cube)
-
-
-def read_obj(path):
-    V, T, tris = [], [], []
-    for ln in open(path):
-        w = ln.split()
-        if not w: continue
-        if w[0] == 'v':		# mesh.py writes OBJs y-up (x, z, -y): back to the gun frame (x forward, y left, z up)
-            ox, oy, oz = (float(x) for x in w[1:4]); V.append((ox, -oz, oy))
-        elif w[0] == 'vt': T.append(tuple(float(x) for x in w[1:3]))
-        elif w[0] == 'f':
-            idx = [tuple(int(a) - 1 if a else -1 for a in (c.split('/') + ['', ''])[:2]) for c in w[1:]]
-            for i in range(1, len(idx) - 1): tris.append((idx[0], idx[i], idx[i + 1]))
-    return V, T, tris
-
-
-def mesh_model(key, g):
-    """A gun's own model (the built OBJ parts in out/tree, gun frame: metres, x forward, y left, z up, grip at the origin)
-    sampled into quarter cubes of MESH_Q, each the colour of its texture there, the inside filled."""
-    d = os.path.join(REPO, 'out', 'tree', 'models', 'rsqbm', g['obj'])
-    grid = {}
-    for part, f in g['objparts'].items():
-        mtl = [l.split()[1] for l in open(os.path.join(d, f)) if l.startswith('usemtl')][0]
-        tex = Image.open(os.path.join(d, mtl)).convert('RGB'); W, H = tex.size; px = tex.load()
-        V, T, tris = read_obj(os.path.join(d, f))
-        for tri in tris:
-            P = [np.array(V[a]) for a, _ in tri]; U = [np.array(T[b]) if b >= 0 else np.zeros(2) for _, b in tri]
-            e = max(np.linalg.norm(P[1] - P[0]), np.linalg.norm(P[2] - P[0]), np.linalg.norm(P[2] - P[1]))
-            n = max(1, int(math.ceil(e / (MESH_Q * 0.4))))
-            for a in range(n + 1):
-                for b in range(n + 1 - a):
-                    wa, wb = a / n, b / n
-                    p = P[0] + (P[1] - P[0]) * wa + (P[2] - P[0]) * wb
-                    uv = U[0] + (U[1] - U[0]) * wa + (U[2] - U[0]) * wb
-                    c = px[int(uv[0] % 1.0 * W) % W, int((1.0 - uv[1] % 1.0) * H) % H]
-                    cell = tuple(int(math.floor(v / MESH_Q)) for v in p)
-                    grid.setdefault(cell, (c, part))
-    # fill the inside across (y), between the outside cubes of each (x, z) row
-    rows = {}
-    for (x, y, z) in grid: rows.setdefault((x, z), []).append(y)
-    filled = dict(grid)
-    for (x, z), ys in rows.items():
-        ys.sort()
-        for y in range(ys[0], ys[-1] + 1):
-            if (x, y, z) not in filled:
-                near = min(ys, key=lambda v: abs(v - y)); filled[(x, y, z)] = grid[(x, near, z)]
-    m = forge.Model('mesh_' + key)
-    for (x, y, z), (c, part) in filled.items(): m.put_q(x, y, z, tuple(c), cid=1, part=part)
-    joined = forge_sprite.join_blocks(m)
-    m.vox_px = lambda a, b: (0.0, 0.0, 0.0)		# the grip is the model's origin
-    m.notes.append('%s: sampled at %.1f mm, %d cubes, %d blocks joined' % (g['obj'], MESH_Q * 1000, len(filled), joined))
-    return m
-
-
 def enc(n):
     x, y, z = n
     lat = int(round(math.atan2(y, x) * 255 / (2 * math.pi))) & 255 if (abs(x) > 1e-6 or abs(y) > 1e-6) else 0
@@ -210,7 +170,14 @@ def write(key, m):
 def main():
     os.makedirs(OUT, exist_ok=True); info = {}
     for key, g in GUNS.items():
-        m = (mesh_model if 'obj' in g else voxel_model)(key, g); t, nf = write(key, m)
+        if g.get('obj'):	# a real-world gun (owner): our model's shape, the parent's colours for it
+            # painted from Bloom's own voxel: its side view is the sprite, the model's texture only shades it
+            m = meshcube.model(forge, forge_sprite.join_blocks, os.path.join(REPO, 'out', 'tree', 'models', 'rsqbm', key), key,
+                               paint=meshcube.SpritePaint(voxel_side(key, read_vox(g['vox']))))
+            m.vox_px = lambda a, b: (0.0, 0.0, 0.0); g['grip'] = (0, 0)	# the grip is the model's origin
+        else:
+            m = voxel_model(key, g)
+        t, nf = write(key, m)
         pts = np.array([c for f in m.faces() for c in f[1]]); lo, hi = pts.min(0), pts.max(0)
         gx, gy, gz = m.vox_px(*g['grip'])
         info[key] = dict(parts=t, faces=nf, grip_frac=((gx - lo[0]) / (hi[0] - lo[0]), (gz - lo[2]) / (hi[0] - lo[0])))
