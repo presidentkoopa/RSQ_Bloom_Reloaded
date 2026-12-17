@@ -63,3 +63,8 @@ Agent C pass (2026-12-17). Owner rule: parent's sounds and damage exact, the res
 
 RSQ Wheel (owner, 2026-12-17: every weapon on the Wheel): each class names the parent's own pickup art as Inventory.Icon (our
 weapons spawn on TNT1 and draw their model at run time, so the Wheel had no card art); the Pitchfork its first-person sprite.
+
+Rig status (2026-12-17, owner: no more rig launches without his permission): c_bloom_marine 30/30 (reloads, racks, pump,
+every weapon both looks), c_bloom_caleb all but one reload (a lost Reload press, since fixed in the robot) and every weapon both
+looks, w_bloom_caleb all 8 reloads both hands; Wheel: 12 cards for 10 weapons, both classes. Not seen: why health fell 19
+during the Caleb Pitchfork test with god on (not in Blood's run).
