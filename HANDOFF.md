@@ -43,3 +43,9 @@ Gun loaded and chambered, never saw its trigger press: the rig's slow software G
 Actions and menus (2026-12-17): Auto Slide Release is off by default (series standard): after a dry reload the off hand pulls
 the charging handle, slide or bolt; the rig robot racks every such gun in both hands and it chambers and fires. The Test and
 Debug page now shows its tooltips (it lacked the tooltip menu class).
+
+Pump Shotgun (2026-12-17, owner list): the Marine's Shotgun is a pump gun: 8 shells one at a time into the side ejection port
+(owner rule), pump worked by hand after each shot (Manual Pump, on by default; off, it pumps itself). Grab, travel and port
+measured on our mesh (owner: no RS VR Weapons cards): original 11.6 cm travel, cube 12 cm. Pump sounds: RS CombatFX STGNPUMP
+split at its quiet point; shell: SHTLOAD1. Robot (robot_bm_pump, robot_bm_pump_o): opens, loads to 8, pushes home, chambers,
+fires, both hands, both looks.

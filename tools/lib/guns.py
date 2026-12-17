@@ -21,7 +21,9 @@ MESH = {
  'colt':     dict(src=M + 'ws_1911/bw_1911.md3', length_cm=21.6, grip=(5.3, 0, 4.4), parts={'mag': [4], 'bolt': [3]}),
  # DoomDude's Doom guns: Vanilla+'s meshes (grip: 3.5 cm behind and below each trigger)
  'pistol':   dict(src=M + 'vp_pistolet/gun.md3', length_cm=21.0, drop=[2], grip=(4.4, 0, 2.9), parts={'mag': [1, 3], 'bolt': [4]}),
- 'shotgun':  dict(src=M + 'vp_pumpdoom/gun.md3', length_cm=100.0, drop=[2], grip=(40.5, 0, 7.2), parts={}),
+ # the pump: surface 1 is the forend; the shell to hold is the Super Shotgun's (tools/make_pump_shell.py), merged in as 10
+ 'shotgun':  dict(src=M + 'vp_pumpdoom/gun.md3', length_cm=100.0, drop=[2], merge={10: M + 'vp_pumpdoom/shell.md3'}, not_length=[10],
+                  grip=(40.5, 0, 7.2), parts={'pump': [1], 'shell': [10]}),
  'ssg':      dict(src=M + 'vp_ssg/gun.md3', length_cm=70.0, drop=[0, 1], grip=(25.5, 0, 7.0),
                   parts={'barrels': [4], 'shell': [2], 'shells': [2, 3]}),
  'chaingun': dict(src=M + 'vp_chaingun/gun.md3', length_cm=100.0, merge={10: M + 'vp_chaingun/rsr_mag.md3'}, not_length=[10],
@@ -93,9 +95,12 @@ gun('pistol', floor='PIST', cls='RSQBM_Pistol', parent='Pistol_', spr='QMPI', ta
     snd=MAG, kick=0.02, buzz=(0.3, 2, False), dual='Pistol', also=['DoublePistol_'])
 gun('shotgun', floor='SHOT', cls='RSQBM_Shotgun', parent='Shotgun_', spr='QMSG', tag='Shotgun', slot=3, order=1300, flags=DOOMDUDE,
     msg='$GOTSHOTGUN', obit='$OB_MPSHOTGUN', puff='BulletPuff',
-    reserve='Shell', loaded=None, cap=0, kind='direct',
-    bullets=('weapons/shotgf', 5.6, 0, 7, 5), tics=44, auto=False, casing=None, case_flat='ShotgunCasing',
-    snd=dict(draw='rsqbm/draw'), kick=0.04, buzz=(0.7, 6, True), dual='Shotgun', also=['DualShotgun_'])
+    # a pump gun (owner's list, 2026-12-16), as Vanilla+'s is with this same model: 8 shells, one at a time into the side
+    # ejection port (owner, 2026-12-08); the pump worked by hand after each shot, or the gun works it itself (Manual Bolt And
+    # Pump). The pump's grab and travel and the side port are measured on our mesh (build.py measure).
+    reserve='Shell', loaded=None, cap=8, kind='pump', per_load=1, hold='X', held='shell',
+    bullets=('weapons/shotgf', 5.6, 0, 7, 5), tics=12, auto=False, casing='ShotgunCasing', case_flat='ShotgunCasing',
+    snd=dict(back='rsqbm/pumpback', fwd='rsqbm/pumpfwd', load='rsqbm/shellload', draw='rsqbm/draw'), kick=0.04, buzz=(0.7, 6, True), dual='Shotgun', also=['DualShotgun_'])
 gun('ssg', floor='SGN2', cls='RSQBM_SuperShotgun', parent='SuperShotgun_', spr='QMSS', tag='Super Shotgun', slot=3, order=400, flags=DOOMDUDE,
     msg='$GOTSHOTGUN2', obit='$OB_MPSSHOTGUN', puff='BulletPuff',
     reserve='Shell', loaded=None, cap=2, kind='break', per_load=0, hold='X', held='shell', extra=('shells', 'X_LOADED'),
@@ -133,6 +138,10 @@ SLOT_KEEP = {3: ['SingleShotgun'], 6: ['ProximityDynamite', 'RemoteDynamite', 'D
 # the set's own sounds, where Bloom has none for the action: RS CombatFX (rs_combatfx/sounds/<file>)
 SOUNDS = {
  'rsqbm/dry': 'shared/dry/DRYFIRE.wav',
+ # the pump stroke split at its quiet point (0.18 s): back, then forward
+ 'rsqbm/pumpback': ('shotgun/cycle/STGNPUMP.ogg', 0.0, 0.18),
+ 'rsqbm/pumpfwd': ('shotgun/cycle/STGNPUMP.ogg', 0.17, 0.55),
+ 'rsqbm/shellload': 'shotgun/load/SHTLOAD1.ogg',
  'rsqbm/magout': 'rifle/magout/LMGOUT.ogg',
  'rsqbm/magin': 'rifle/magin/LMGIN.ogg',
  'rsqbm/boltback': 'shared/cycle/RCOCK.ogg',
@@ -161,6 +170,6 @@ def cube_mesh():
         i = info[key]; t = i['parts']; L = spec['length_cm']
         c = dict(src=M + 'cube/%s.md3' % key, length_cm=L)
         c['grip'] = (i['grip_frac'][0] * L, 0, i['grip_frac'][1] * L)
-        c['parts'] = {n: [t[n]] for n in {'sawedoff': ('barrels', 'shell'), 'tommygun': ('mag', 'bolt'), 'colt': ('mag', 'bolt'), 'pistol': ('mag', 'bolt'), 'ssg': ('barrels', 'shell', 'shells'), 'chaingun': ('mag', 'bolt'), 'plasma': ('mag', 'bolt')}.get(key, ())}
+        c['parts'] = {n: [t[n]] for n in {'sawedoff': ('barrels', 'shell'), 'tommygun': ('mag', 'bolt'), 'colt': ('mag', 'bolt'), 'pistol': ('mag', 'bolt'), 'ssg': ('barrels', 'shell', 'shells'), 'shotgun': ('pump', 'shell'), 'chaingun': ('mag', 'bolt'), 'plasma': ('mag', 'bolt')}.get(key, ())}
         out[key] = c
     return out

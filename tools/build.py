@@ -100,6 +100,23 @@ def measure(key, P):
         Bz = np.concatenate([s['xyz'] for s in P['barrels']]); lo, hi = Bz.min(0), Bz.max(0)
         zc = (lo[2] + hi[2]) / 2
         R.update(port=np.array([lo[0], 0.0, zc]), grab=np.array([lo[0] + 20.0, 0.0, zc]), hinge=np.array([lo[0] + 6.0, 0.0, lo[2] - 1.0]))
+    if g['kind'] == 'pump':
+        # all from our mesh (owner: the old RS VR Weapons cards are not to be trusted). Grip at the origin, cm.
+        Pm = pts('pump'); body = pts('body'); R['grab'] = Pm.mean(0)
+        plo, phi = Pm.min(0), Pm.max(0)
+        # the pump slides back until it meets the receiver: the body's nearest point behind it, in the pump's own band
+        band = body[(body[:, 0] < plo[0]) & (np.abs(body[:, 1]) <= max(abs(plo[1]), abs(phi[1]))) & (body[:, 2] >= plo[2]) & (body[:, 2] <= phi[2])]
+        front = band[:, 0].max() if len(band) else plo[0] - 8.0
+        gap = plo[0] - front
+        # a forend that butts up to the receiver slides back along the tube under it, as on a real pump gun
+        R['travel'] = gap if gap >= 6.0 else min(12.0, 0.5 * (phi[0] - plo[0]))
+        # the side ejection port: the receiver (between the grip and where the pump stops, above the pump's line) on the
+        # right side (-y), in its middle along and in the middle of its height
+        rec = body[(body[:, 0] > 0) & (body[:, 0] < front) & (body[:, 2] > phi[2])]
+        if not len(rec): rec = body[(body[:, 0] > 0) & (body[:, 0] < front)]
+        x = (rec[:, 0].min() + rec[:, 0].max()) / 2; near = rec[np.abs(rec[:, 0] - x) < 2.0]
+        R['port'] = np.array([x, near[:, 1].min() - 0.3, (near[:, 2].min() + near[:, 2].max()) / 2])
+        note('pump %-9s grab %s travel %.1f cm, side port %s (cm, from the mesh)' % (key, R['grab'].round(1), R['travel'], R['port'].round(1)))
     if key == 'railbow':
         sc = np.concatenate([s['xyz'] for s in P['body'] if s['index'] == 3]); lo, hi = sc.min(0), sc.max(0)
         R['scope'] = np.array([hi[0] + 1.0, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2])
@@ -147,6 +164,7 @@ def frames(key):
     if g['kind'] == 'mag': f['B'] = 'mag'; f['C'] = 'bolt'
     if g['kind'] == 'cylinder': f['C'] = 'cylinder'; f['E'] = g['held']
     if g['kind'] == 'break': f['C'] = 'barrels'; f['E'] = g['held']
+    if g['kind'] == 'pump': f['C'] = 'pump'; f['E'] = g['held']
     if 'extra' in g: f['D'] = g['extra'][0]
     return f
 
@@ -176,6 +194,12 @@ def gun_class(key, R, h):
         a('rHinge = %s; rHingeRot = (0, -30, 0);	// the barrels drop on the hinge' % v3(R['hinge']))
         a('RigSounds("%s", "%s", "%s", "%s", "%s");' % (s['open'], s['close'], s['open'], s['close'], s['load']))
         a("rBreakCase = '%s'; sEject = \"%s\";" % (g['break_case'], s['eject']))
+    elif g['kind'] == 'pump':
+        # shells one at a time into the port with the action open; the pump: back to eject, forward to chamber (Brutal Wolf's trench gun's way)
+        a('RigPort(%s, %s, %d, true);' % (v3(R['port']), v3(R['port']), g['per_load']))
+        a('RigAction(A_MANUAL, %s, (-1, 0, 0), %.4f);	// the pump: back, then forward' % (v3(R['grab']), R['travel'] / 100.0))
+        a('RigSounds("%s", "%s", "%s", "%s", "%s");' % (s['load'], s['load'], s['back'], s['fwd'], s['load']))
+        a('rEject = %s; rEjectMode = 1;	// the empty out of the side port' % v3(R['port']))
     else:
         a('rFeed = F_DIRECT;')
     if 'bullets' in g:
@@ -298,7 +322,7 @@ def build_lumps():
           'user float rsqbm_pouchdrop = 0.35;			// hip pouch: metres below the eyes',
           'user int   rsr_shell_credit = 4;			// Shells Per Insert',
           'user bool  rsqbm_slide_auto = false;		// Auto Slide Release (series standard: off, the hand pulls the handle, slide or bolt after the gun ran dry)',
-          'user bool  rsqbm_manual = false;			// (no hand-worked bolt or pump in this set)',
+          'user bool  rsqbm_manual = true;			// Manual Bolt And Pump: the hand works the Shotgun\'s pump after each shot; off, it pumps itself',
           'user bool  rsqbm_nonstandard = false;		// (no non-standard reload in this set)',
           'nosave bool  sv_rsq_true_bullets = true;	// hitscans fly as real rounds (rounds.zs)',
           'nosave float sv_rsq_round_speed = 80.0;		// map units a tic (BD22 VR\'s default)',
@@ -325,10 +349,14 @@ def build_lumps():
           '// few it has none for (RS CombatFX).']
     os.makedirs(os.path.join(OUT, 'sounds/rsqbm'), exist_ok=True)
     for name, rel in sorted(guns.SOUNDS.items()):
+        cut = None
+        if isinstance(rel, tuple): rel, t0, t1 = rel; cut = (t0, t1)	# a stretch of a longer sound
         src = os.path.join(RSFX, 'sounds', rel)
         if not os.path.isfile(src): raise SystemExit('no sound file %s' % src)
-        dst = 'sounds/rsqbm/' + name.split('/')[1] + os.path.splitext(rel)[1].lower()
-        shutil.copyfile(src, os.path.join(OUT, dst)); sn.append('%s "%s"' % (name, dst))
+        dst = 'sounds/rsqbm/' + name.split('/')[1] + ('.ogg' if cut else os.path.splitext(rel)[1].lower())
+        if cut: subprocess.check_call(['ffmpeg', '-v', 'error', '-y', '-i', src, '-ss', str(cut[0]), '-to', str(cut[1]), '-c:a', 'libvorbis', '-q:a', '6', os.path.join(OUT, dst)])
+        else: shutil.copyfile(src, os.path.join(OUT, dst))
+        sn.append('%s "%s"' % (name, dst))
     wr('SNDINFO.rsqbm', '\n'.join(sn) + '\n')
     row = lambda tip, line: '\t// tip: %s\n\t%s\n' % (tip, line)
     m = ['// RSQ Bloom Reloaded options. GENERATED by tools/build.py. Laid out as BD22 VR Reloaded\'s own page (its sections,',
@@ -349,6 +377,7 @@ def build_lumps():
          + row('With the Tactical Rig loaded, every reload takes its ammo from the rig\'s pouch only.', 'Option "Rig Pouch Only", "rsr_rig_pouch", "OnOff"')
          + row('How many shells one push loads into the Over and Under.', 'Option "Shells Per Insert", "rsr_shell_credit", "RSQBM_ShellCredit"')
          + row('A fresh magazine makes the gun ready to fire. Off, you pull the bolt yourself.', 'Option "Auto Slide Release", "rsqbm_slide_auto", "OnOff"')
+         + row('Work the Shotgun\'s pump with your off hand after each shot. Off, it pumps itself.', 'Option "Manual Pump", "rsqbm_manual", "OnOff"')
          + row('With a gun in each hand, the reload gesture reloads the gun that makes it.', 'Option "Dual Reload Gesture", "rsq_flick", "OnOff"')
          + '\tStaticText " "\n\tStaticText "Combat", 1\n'
          + row('Your shots fly as real bullets with glowing trails. Off gives Bloom\'s instant shots.', 'Option "True Bullets", "sv_rsq_true_bullets", "OnOff"')

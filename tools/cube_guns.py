@@ -36,7 +36,7 @@ GUNS = {
  'napalm':   dict(vox='Voxels/NLAGA.kvx', parts={}, grip=(8, 12)),
  'tesla':    dict(vox='Voxels/TSPIA.kvx', parts={}, grip=(14, 14)),
  'pistol':   dict(vox='Voxels/Vanilla/PISTA.kvx', parts={'mag': (0, 99, 2, 9, 8, 99), 'bolt': (0, 99, 5, 99, 0, 4)}, grip=(5, 9)),
- 'shotgun':  dict(vox='Voxels/Vanilla/SHOTA.kvx', parts={}, grip=(15, 8)),
+ 'shotgun':  dict(vox='Voxels/Vanilla/SHOTA.kvx', parts={'pump': (0, 99, 40, 56, 4, 8)}, grip=(15, 8), shell=True),	# the pump: its wooden forend
  'ssg':      dict(vox='Voxels/Vanilla/SGN2A.kvx', parts={'barrels': (0, 99, 25, 99, 0, 99)}, grip=(16, 8), shell=True, shells=(25, 2)),
  'chaingun': dict(vox='Voxels/Vanilla/MGUNA.kvx', parts={'mag': (0, 99, 15, 24, 0, 8), 'bolt': (0, 99, 25, 28, 0, 1)}, grip=(6, 12)),
  'rocket':   dict(vox='Voxels/Vanilla/LAUNA.kvx', parts={}, grip=(15, 12)),
