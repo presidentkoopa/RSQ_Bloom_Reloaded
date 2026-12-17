@@ -15,6 +15,14 @@ MESH = {
                   cut={10: (0, (44.0, 51.5, -12, 12, -1, 23)), 11: (0, (31.5, 34.0, -1.5, 1.5, 25.5, 29))},
                   parts={'mag': [10], 'bolt': [11]}),
  'flaregun': dict(src=M + 'flaregun/flaregun.md3', frame=3, length_cm=25.0, grip=(5.7, 0, 3.3), parts={}),
+ # weapons with no model of their own: the cube gun from Bloom's voxel is the model in both looks (cube_parts.json grip)
+ 'singleshot': dict(src=M + 'cube/singleshot.md3', length_cm=70.0, cube_only=True, parts={'barrels': [1], 'shell': [2]}),
+ 'pitchfork': dict(src=M + 'cube/pitchfork.md3', length_cm=110.0, cube_only=True, parts={}),
+ 'spraycan':   dict(src=M + 'cube/spraycan.md3', length_cm=6.5, cube_only=True, parts={}),
+ 'lifeleech':  dict(src=M + 'cube/lifeleech.md3', length_cm=60.0, cube_only=True, parts={}),
+ 'flamer':     dict(src=M + 'cube/flamer.md3', length_cm=70.0, cube_only=True, parts={}),
+ 'frostgun':   dict(src=M + 'cube/frostgun.md3', length_cm=90.0, cube_only=True, parts={}),
+ 'teslacannon': dict(src=M + 'cube/teslacannon.md3', length_cm=110.0, cube_only=True, parts={}),
  'napalm':   dict(src=M + 'napalm/napalm.md3', frame=3, length_cm=78.0, grip=(17.6, 0, 8.6), parts={}),
  'tesla':    dict(src=M + 'teslagun/teslagun.md3', frame=4, length_cm=92.0, grip=(20.0, 0, 7.0), parts={}),
  # Caleb's Colt: Weapons of Saturn's 1911 (magazine, slide)
@@ -52,15 +60,27 @@ DOOMDUDE = '+INVENTORY.RESTRICTABSOLUTELY; Inventory.RestrictedTo "DoomDude"; Vi
 MAG = dict(magout='rsqbm/magout', magin='rsqbm/magin', back='rsqbm/boltback', fwd='rsqbm/boltfwd', draw='rsqbm/draw')
 BRK = dict(open='rsqbm/breakopen', close='rsqbm/breakclose', load='rsqbm/shellin', eject='rsqbm/shellout', draw='rsqbm/draw')
 # ---- Caleb (Bloom's Actors/Blood_Weapons.txt)
+# The Pitchfork (Blood's Pitchfork Fire): no ammunition; a 2-tic wind-up, then Blood's own four short bullets and A_Punch (the
+# gun's melee path: angles -4, 4, 10 at 8, 8, 5 damage within 60, and 12 at 4 x 4 within 64), then 12 tics. In VR the trigger
+# stabs where the fork points (owner, 2026-12-17: the parent's damage and sounds, the rest ours). The model is ours.
+gun('pitchfork', cls='RSQBM_Pitchfork', parent='Pitchfork', spr='QMPF', tag='Pitchfork', slot=1, order=2400, flags=CALEB, base='RSQBM_ForkBase',
+    msg='', obit='%o was poked by %k', puff='PitchforkPuff',
+    reserve='None', loaded=None, cap=0, kind='direct', tics=12, auto=False,
+    more={'rTics': '12', 'rPuff': "'PitchforkPuff'", 'rPreTics': '2', 'rMeleeShots': '4', 'rMeleePunch': 'true', 'rMeleeAng[0]': '-4', 'rMeleeAng[1]': '4', 'rMeleeAng[2]': '10', 'rMeleeAng[3]': '12',
+          'rMeleeN[0]': '-1', 'rMeleeN[1]': '-1', 'rMeleeN[2]': '-1', 'rMeleeN[3]': '4', 'rMeleeDmg[0]': '8', 'rMeleeDmg[1]': '8', 'rMeleeDmg[2]': '5', 'rMeleeDmg[3]': '4',
+          'rMeleeFlags[0]': 'FBF_EXPLICITANGLE | FBF_NORANDOM', 'rMeleeFlags[1]': 'FBF_EXPLICITANGLE | FBF_NORANDOM', 'rMeleeFlags[2]': 'FBF_EXPLICITANGLE | FBF_NORANDOM', 'rMeleeFlags[3]': '0',
+          'rMeleeRange[0]': '60', 'rMeleeRange[1]': '60', 'rMeleeRange[2]': '60', 'rMeleeRange[3]': '64'},
+    snd=dict(draw='rsqbm/draw'), kick=0.02, buzz=(0.5, 4, False), dual='Pitchfork', dual_default=False)
 gun('sawedoff', floor='SOSP', cls='RSQBM_SawedOff', parent='SawedOff', spr='QMSO', tag='Sawed-Off', slot=3, order=55, flags=CALEB,
     msg='$SAWDPICK', obit='$OB_SOFF', puff='ZBBulletPuff',
     reserve='Shell2', loaded=None, cap=2, kind='break', per_load=0, hold='X', held='shell',
     bullets=('DSSAWFIR', 7.2, 6.4, 10, 5), tics=11, auto=False, casing=None, break_case='ShotgunCasing',
     alt=('ALT_BOTH', dict(rAltSpreadXY=7.2, rAltSpreadZ=6.4, rAltBullets=20, sFireBoth='"SAWNALT"')),
     snd=BRK, kick=0.04, buzz=(0.8, 8, True), dual='Sawed-Off', also=['DoubleSawedOff'])
+# the Tommy Gun fires from an open bolt, as a real Thompson does (owner's list, 2026-12-16): cock it once, it stays back
 gun('tommygun', floor='TOMP', cls='RSQBM_TommyGun', parent='TommyGun', spr='QMTG', tag='Tommy-Gun', slot=4, order=200, flags=CALEB,
     msg='$TOMMPICK', obit='%o sung %k\'s tommy tune', puff='BulletPuff',
-    reserve='TommyClip', loaded=None, cap=50, kind='mag', hold='A', held='mag', bolt_travel=5.0, lock_back=False,
+    reserve='TommyClip', loaded=None, cap=50, kind='mag', action='A_OPEN', hold='A', held='mag', bolt_travel=5.0, lock_back=False,
     bullets=('weapons/TommyGun', 4.0, 3.0, 1, 5), tics=2, auto=True, casing='TommyGunCasing', case_flat='TommyGunCasing', eject='right',
     alt=('ALT_SPRAY', dict(rAltSpreadXY=12.0, rAltSpreadZ=1.8, rAltBullets=1, rAltTics=2)),
     snd=MAG, kick=0.012, buzz=(0.4, 3, False), dual='Tommy-Gun', also=['DoubleTommyGun'])
@@ -87,6 +107,29 @@ gun('tesla', floor='TSPI', cls='RSQBM_TeslaRifle', parent='TeslaRifle', spr='QMT
     missile=('TESLFIR', 'TeslaProjectile'), tics=3, auto=True,
     alt=('ALT_MISSILE', dict(rAltProjectile="'TeslaBallBig'", rAltCost=35, rAltTics=16, rAltInTics=38, rAltOnce='true', sAlt='"TESLWIX"', sAltIn='"TESLWI"')),
     snd=dict(draw='rsqbm/draw'), kick=0.015, buzz=(0.45, 3, False), dual='Tesla Rifle', also=['DoubleTesla'])
+# The Single Barrel Shotgun (Actors/Blood_Weapons.txt SingleShotgun: A_FireBullets(7.2, 6.4, 7, 5), DSSAWFIR, shell2): Bloom fires
+# it straight from the reserve; a real single barrel breaks open, so here it does: one shell by hand (owner to confirm).
+gun('singleshot', floor='SBSS', cls='RSQBM_SingleShotgun', parent='SingleShotgun', spr='QMS1', tag='Single Barrel Shotgun', slot=3, order=85, flags=CALEB,
+    msg='$SINGPICK', obit='$OB_SSHOT', puff='BulletPuff',
+    reserve='Shell2', loaded=None, cap=1, kind='break', per_load=0, hold='X', held='shell',
+    bullets=('DSSAWFIR', 7.2, 6.4, 7, 5), tics=9, auto=False, casing=None, break_case='ShotgunCasing',
+    snd=BRK, kick=0.04, buzz=(0.75, 7, True), dual='Single Barrel Shotgun')
+# The Spray Can (Actors/Blood_Weapons.txt Spraycan): a SprayCanFire every 3 tics, +-1 across, sideways and up, Spray/Alt at the
+# start and every 20 bursts, cut on release. Bloom's BurnTarget only resets its count, so no burn here.
+gun('spraycan', floor='SPRY', cls='RSQBM_SprayCan', parent='Spraycan', spr='QMSC', tag='Spray Can', slot=7, order=600, flags=CALEB,
+    msg='$SPRYPICK', obit='$OB_SCAN',
+    reserve='SprayCanister', loaded=None, cap=0, kind='direct', muzzle_top=True,
+    missile=('Spray/Alt', 'SprayCanFire'), tics=3, auto=True,
+    more=dict(rMisAngRnd='1.0', rMisOfsRnd='1.0', rMisHgtRnd='1.0', rSoundEvery='20', rStopOnRelease='true'),
+    snd=dict(draw='rsqbm/draw'), kick=0.0, buzz=(0.2, 3, False), dual='Spray Can')
+# The Life Leech (LifeLeech): a 10-tic wind-up with LLFire, then a LifeLeechShot every 5 tics, +-8 across, +-4 up and down;
+# its cost, light and twinkles: special.zs RSQBM_LeechBase. Held like a wand, the skull forward.
+gun('lifeleech', floor='LLSP', cls='RSQBM_LifeLeech', parent='LifeLeech', spr='QMLL', tag='Life Leech', slot=9, order=500, flags=CALEB, base='RSQBM_LeechBase',
+    msg='$LECHPICK', obit='$OB_LECH',
+    reserve='EssencePower', loaded=None, cap=0, kind='direct',
+    missile=('', 'LifeLeechShot'), tics=5, auto=True,
+    more=dict(rMisAngRnd='8.0', rMisPitRnd='4.0', rPreTics='10', sPre='"LLFire"'),
+    snd=dict(draw='rsqbm/draw'), kick=0.01, buzz=(0.4, 4, False), dual='Life Leech', dual_default=False)
 # ---- DoomDude (Bloom's Actors/Doom_Weapons.txt): Doom's attacks at Bloom's speeds
 gun('pistol', floor='PIST', cls='RSQBM_Pistol', parent='Pistol_', spr='QMPI', tag='Pistol', slot=2, order=1900, flags=DOOMDUDE,
     msg='$PICKUP_PISTOL_DROPPED', obit='$OB_MPPISTOL', puff='BulletPuff',
@@ -129,11 +172,32 @@ gun('bfg', floor='BFUG', cls='RSQBM_BFG9000', parent='BFG9000_', spr='QMBF', tag
     reserve='Cell', loaded=None, cap=0, kind='direct',
     missile=('', 'BFGBall'), tics=40, auto=False, more=dict(rPreTics=30, sPre='"weapons/bfgf"', rPerShot=40),
     snd=dict(draw='rsqbm/draw'), kick=0.08, buzz=(1.0, 16, True), dual='BFG 9000', also=['DualBFG9000_'])
-ORDER = ['sawedoff', 'tommygun', 'flaregun', 'colt', 'napalm', 'tesla', 'pistol', 'shotgun', 'ssg', 'chaingun', 'rocket', 'plasma', 'bfg']
+# ---- Bloom's own (Actors/Bloom_Weapons.txt, BlooMW: the DoomDude's)
+# The FlameThrower_: a FlamethrowFire every tic while held (+-1 across, sideways and up), flamethrower/Fire every 14.
+gun('flamer', floor='PMAW', cls='RSQBM_FlameThrower', parent='FlameThrower_', spr='QMFT', tag='UAC FlameThrower', slot=6, order=650, flags=DOOMDUDE,
+    msg='$FTHRPICK', obit='OB_FTHRW',
+    reserve='FlameGas', loaded=None, cap=0, kind='direct',
+    missile=('flamethrower/Fire', 'FlamethrowFire'), tics=1, auto=True,
+    more=dict(rMisAngRnd='1.0', rMisOfsRnd='1.0', rMisHgtRnd='1.0', rSoundEvery='14'),
+    snd=dict(draw='rsqbm/draw'), kick=0.0, buzz=(0.25, 2, False), dual='FlameThrower')
+# The Frostgun_: a FrostPlasma every 4 tics while held, frostgun/Fire each.
+gun('frostgun', floor='FROS', cls='RSQBM_FrostGun', parent='Frostgun_', spr='QMFR', tag='UAC FrostGun', slot=6, order=660, flags=DOOMDUDE,
+    msg='$FROSPICK', obit='OB_FROST',
+    reserve='FrostAmmo', loaded=None, cap=0, kind='direct',
+    missile=('frostgun/Fire', 'FrostPlasma'), tics=4, auto=True,
+    snd=dict(draw='rsqbm/draw'), kick=0.015, buzz=(0.35, 3, False), dual='FrostGun')
+# The TeslaCannon_: bursts of five TeslaProjectile, one every 4 tics, 26 tics before the next burst; second trigger: a 20-tic
+# charge (TESLWI), then a TeslaProjectile every tic while held.
+gun('teslacannon', floor='TEDW', cls='RSQBM_TeslaCannon', parent='TeslaCannon_', spr='QMTC', tag='UAC Tesla Cannon', slot=7, order=670, flags=DOOMDUDE,
+    msg='$TESLPICK', obit='OB_TESDM',
+    reserve='TeslaCharge', loaded=None, cap=0, kind='direct',
+    missile=('', 'TeslaProjectile'), tics=4, auto=True, more=dict(rBurst='5', rBurstRest='26'),
+    alt=('ALT_MISSILE', dict(rAltProjectile="'TeslaProjectile'", rAltCost=1, rAltTics=1, rAltInTics=20, sAltIn='"TESLWI"')),
+    snd=dict(draw='rsqbm/draw'), kick=0.015, buzz=(0.45, 3, False), dual='Tesla Cannon')
+ORDER = ['pitchfork', 'sawedoff', 'singleshot', 'tommygun', 'flaregun', 'colt', 'spraycan', 'napalm', 'tesla', 'lifeleech', 'pistol', 'shotgun', 'ssg', 'chaingun', 'flamer', 'frostgun', 'rocket', 'plasma', 'teslacannon', 'bfg']
 
 # Bloom's other weapons in the slots this set lays out (KEYCONF setslot replaces a slot's whole list)
-SLOT_KEEP = {3: ['SingleShotgun'], 6: ['ProximityDynamite', 'RemoteDynamite', 'Dynamite', 'FlameThrower_', 'FrostGun_'],
-             7: ['SprayCan', 'TeslaCannon_'], 8: ['HandGrenades']}
+SLOT_KEEP = {6: ['ProximityDynamite', 'RemoteDynamite', 'Dynamite'], 8: ['HandGrenades']}
 
 # the set's own sounds, where Bloom has none for the action: RS CombatFX (rs_combatfx/sounds/<file>)
 SOUNDS = {
@@ -160,6 +224,16 @@ SOUNDS = {
  'rsqbm/kickhit': 'melee/unsorted/PUNCH.ogg',
 }
 
+def _cube_grip():
+    import json
+    try: info = json.load(open(M + 'cube/cube_parts.json'))
+    except OSError: return
+    for key, spec in MESH.items():
+        if spec.get('cube_only') and key in info:
+            L = spec['length_cm']; f = info[key]['grip_frac']; spec['grip'] = (f[0] * L, 0, f[1] * L)
+            spec['parts'] = {n: [info[key]['parts'][n]] for n in spec['parts'] if n in info[key]['parts']}
+_cube_grip()
+
 def cube_mesh():
     """THE CUBE LOOK's meshes (tools/cube_guns.py): same gun, same length, its own parts and grip."""
     import json
@@ -170,6 +244,6 @@ def cube_mesh():
         i = info[key]; t = i['parts']; L = spec['length_cm']
         c = dict(src=M + 'cube/%s.md3' % key, length_cm=L)
         c['grip'] = (i['grip_frac'][0] * L, 0, i['grip_frac'][1] * L)
-        c['parts'] = {n: [t[n]] for n in {'sawedoff': ('barrels', 'shell'), 'tommygun': ('mag', 'bolt'), 'colt': ('mag', 'bolt'), 'pistol': ('mag', 'bolt'), 'ssg': ('barrels', 'shell', 'shells'), 'shotgun': ('pump', 'shell'), 'chaingun': ('mag', 'bolt'), 'plasma': ('mag', 'bolt')}.get(key, ())}
+        c['parts'] = {n: [t[n]] for n in {'sawedoff': ('barrels', 'shell'), 'tommygun': ('mag', 'bolt'), 'colt': ('mag', 'bolt'), 'pistol': ('mag', 'bolt'), 'ssg': ('barrels', 'shell', 'shells'), 'shotgun': ('pump', 'shell'), 'singleshot': ('barrels', 'shell'), 'chaingun': ('mag', 'bolt'), 'plasma': ('mag', 'bolt')}.get(key, ())}
         out[key] = c
     return out

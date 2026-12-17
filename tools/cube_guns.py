@@ -29,6 +29,8 @@ UP = 2 ** PASSES
 
 # vox: the file in Blood's pk3. parts: name -> (x0, x1, y0, y1, z0, z1) inclusive, voxel coordinates. grip: (y, z) voxel.
 GUNS = {
+ # the Pitchfork: ours, from its first-person sprite (pitchfork_model)
+ 'pitchfork': dict(forge='pitchfork', parts={}, grip=(0, 0)),
  'sawedoff': dict(vox='Voxels/SOSPA.kvx', parts={'barrels': (0, 99, 26, 99, 0, 99)}, grip=(8, 8), shell=True),
  'tommygun': dict(vox='Voxels/TOMPA.kvx', parts={'mag': (0, 99, 69, 79, 7, 99), 'bolt': (10, 17, 38, 46, 0, 1)}, grip=(55, 15)),
  'flaregun': dict(vox='Voxels/FGRNA.kvx', parts={}, grip=(6, 12)),
@@ -42,6 +44,14 @@ GUNS = {
  'rocket':   dict(vox='Voxels/Vanilla/LAUNA.kvx', parts={}, grip=(15, 12)),
  'plasma':   dict(vox='Voxels/Vanilla/PLASA.kvx', parts={'mag': (0, 99, 25, 38, 2, 11), 'bolt': (0, 99, 12, 16, 0, 2)}, grip=(9, 11)),
  'bfg':      dict(vox='Voxels/Vanilla/BFUGA.kvx', parts={}, grip=(25, 30)),
+ # the rest of Caleb's and Bloom's own: no model of their own, so this is their model in both looks
+ 'singleshot':  dict(vox='Voxels/SBSSA.kvx', parts={'barrels': (0, 99, 25, 99, 0, 99)}, grip=(7, 10), shell=True),
+ 'spraycan':    dict(vox='Voxels/SPRYA.kvx', parts={}, grip=(6, 20)),
+ 'lifeleech':   dict(vox='Voxels/LLSPA.kvx', parts={}, grip=(36, 9), turn='zfwd'),
+ # the pickup is the tank and the wand side by side: only the wand is held (keep: x0 x1 y0 y1 z0 z1 of the voxel, owner to confirm)
+ 'flamer':      dict(vox='Voxels/PMAWA.kvx', parts={}, grip=(22, 27), keep=(14, 99, 0, 99, 16, 99)),
+ 'frostgun':    dict(vox='Voxels/FROSA.kvx', parts={}, grip=(11, 10)),
+ 'teslacannon': dict(vox='Voxels/TEDWA.kvx', parts={}, grip=(12, 10)),
 }
 
 
@@ -76,6 +86,10 @@ def voxel_side(key, k):
 def voxel_model(key, g):
     k = read_vox(g['vox']); xs, ys, zs = k.size
     col = {p: tuple(min(255, v * 4) for v in k.pal[c]) for p, c in k.vox.items()}
+    if g.get('keep'):		# only part of the pickup is the weapon in the hand
+        x0, x1, y0, y1, z0, z1 = g['keep']; col = {p: c for p, c in col.items() if x0 <= p[0] <= x1 and y0 <= p[1] <= y1 and z0 <= p[2] <= z1}
+    if g.get('turn') == 'zfwd':		# KVX z (down) becomes along the gun, its top (z = 0) at the muzzle; KVX y becomes down
+        col = {(x, zs - 1 - z, y): c for (x, y, z), c in col.items()}; ys, zs = zs, ys
     if xs > ys:		# long along x: turn it so y runs from the stock to the muzzle
         col = {(y, x, z): c for (x, y, z), c in col.items()}; xs, ys = ys, xs
     # fill the hollow inside: a cell inside the outline across (x) and down (z) takes the nearest outside voxel's colour
@@ -134,6 +148,27 @@ def voxel_model(key, g):
     return m
 
 
+def pitchfork_model():
+    """The Pitchfork: Blood has no side view of it (only its first-person sprite, sprites/Weapons/Pitchfork/PITCA0), so this is
+    ours, from that sprite: a wooden shaft thickening toward the head, an iron socket, a crossbar and four rusted tines, in
+    the sprite's own colours. Units: one main cube a centimetre before the build scales it to its length."""
+    m = forge.Model('pitchfork')
+    wood, wood2, dark = (103, 59, 38), (124, 84, 55), (46, 20, 14)
+    rust, rust2, edge = (90, 41, 22), (70, 30, 16), (136, 102, 76)
+    m.part = 'body'
+    m.cyl(0.0, 80.0, 0.0, 0.0, 1.5, wood, r1=2.1, size=0.25, edge=0.25)		# the shaft
+    for x in (6.0, 30.0, 55.0): m.cyl(x, x + 1.0, 0.0, 0.0, 1.6 + x / 200.0, wood2, size=0.25, edge=0.25)	# worn bands
+    m.cyl(-0.6, 0.0, 0.0, 0.0, 1.5, dark, size=0.25, edge=0.25)		# the butt
+    m.cyl(80.0, 86.0, 0.0, 0.0, 2.2, rust2, r1=1.4, size=0.25, edge=0.25)		# the socket
+    m.cyl(-9.5, 9.5, 86.5, 0.0, 0.8, rust, axis='y', size=0.25, edge=0.25)	# the crossbar
+    for y in (-9.0, -3.0, 3.0, 9.0):
+        m.cyl(86.0, 114.0, y, 0.0, 0.65, rust, r1=0.2, size=0.25, edge=0.25)	# a tine
+        m.cyl(86.0, 112.0, y, 0.45, 0.25, edge, r1=0.1, size=0.25, edge=0.25)	# its worn top edge
+    forge_sprite.join_blocks(m)
+    m.vox_px = lambda a, b: (25.0, 0.0, 0.0)		# held a third of the way up the shaft
+    return m
+
+
 def enc(n):
     x, y, z = n
     lat = int(round(math.atan2(y, x) * 255 / (2 * math.pi))) & 255 if (abs(x) > 1e-6 or abs(y) > 1e-6) else 0
@@ -175,6 +210,8 @@ def main():
             m = meshcube.model(forge, forge_sprite.join_blocks, os.path.join(REPO, 'out', 'tree', 'models', 'rsqbm', key), key,
                                paint=meshcube.SpritePaint(voxel_side(key, read_vox(g['vox']))))
             m.vox_px = lambda a, b: (0.0, 0.0, 0.0); g['grip'] = (0, 0)	# the grip is the model's origin
+        elif g.get('forge') == 'pitchfork':
+            m = pitchfork_model()
         else:
             m = voxel_model(key, g)
         t, nf = write(key, m)
