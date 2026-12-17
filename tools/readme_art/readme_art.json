@@ -1,0 +1,47 @@
+{
+ "title": "BLOOM VR",
+ "title_ramp": "purple",
+ "head_ramp": "teal",
+ "heads": {
+  "install": "INSTALL",
+  "the-guns": "THE GUNS",
+  "reloading": "RELOADING",
+  "gun-look": "GUN LOOK",
+  "with-the-series": "WITH THE SERIES",
+  "options": "OPTIONS",
+  "progress": "PROGRESS",
+  "credits": "CREDITS"
+ },
+ "rule_lo": [
+  25,
+  12,
+  40
+ ],
+ "rule_hi": [
+  190,
+  120,
+  255
+ ],
+ "guns": [
+  "pitchfork",
+  "sawedoff",
+  "singleshot",
+  "tommygun",
+  "flaregun",
+  "colt",
+  "spraycan",
+  "napalm",
+  "tesla",
+  "lifeleech",
+  "pistol",
+  "shotgun",
+  "ssg",
+  "chaingun",
+  "flamer",
+  "frostgun",
+  "rocket",
+  "plasma",
+  "teslacannon",
+  "bfg"
+ ]
+}
